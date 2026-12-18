@@ -14,6 +14,13 @@ if(MINGW)
     target_link_options(LaddSettings PRIVATE -static)
 endif()
 
+add_executable(LaddMeter WIN32 meter.cpp settings.rc)
+target_compile_features(LaddMeter PRIVATE cxx_std_20)
+target_link_libraries(LaddMeter PRIVATE user32 gdi32)
+if(MINGW)
+    target_link_options(LaddMeter PRIVATE -static)
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(profile_test profile_test.cpp)

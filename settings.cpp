@@ -59,7 +59,7 @@ static void reload(HWND w){
     wchar_t text[120];
     swprintf(text,120,L"Profile %d   /   Step %d",base.id,base.bytes[2]+1);
     SetDlgItemTextW(w,102,text);
-    swprintf(text,120,L"%ls    %d / %d DPI    %d Hz",wcsstr(base.path,L"pid_c09b")?L"USB":L"Wireless",
+    swprintf(text,120,L"%ls    %d / %d DPI    HID++ %d Hz",wcsstr(base.path,L"pid_c09b")?L"USB":L"Wireless",
         base.liveX,base.liveY,base.hz);
     SetDlgItemTextW(w,103,text);
     showValues(w,base.bytes);
@@ -70,7 +70,7 @@ static void reload(HWND w){
     }
     int rate=storedRate(base.bytes,base.path);
     if(rate!=base.hz){
-        swprintf(text,120,L"Saved %d Hz, but the mouse reports %d Hz. Check again with Reload.",rate,base.hz);
+        swprintf(text,120,L"Profile %d Hz, HID++ %d Hz. Try Ladd Meter to check motion reports.",rate,base.hz);
         status(w,text);
     }else status(w,L"Editing the default DPI step. Save creates a local backup first.");
     EnableWindow(GetDlgItem(w,111),TRUE);
@@ -121,9 +121,9 @@ static void save(HWND w){
         case SaveResult::LowBattery: result=L"Charge to at least 20% and reload before saving.";return;
         case SaveResult::BackupFailed: result=L"Backup failed. Nothing written. Check folder permissions.";return;
         case SaveResult::Unverified: result=L"Write not verified. Check the mouse and backup before retrying.";break;
-        case SaveResult::RateMismatch: result=L"Saved, but the active polling rate differs. Click Reload to compare.";break;
+        case SaveResult::RateMismatch: result=L"Saved. HID++ reports another rate. Check with Ladd Meter.";break;
         case SaveResult::Stored: result=L"Profile saved. Reload or reconnect to check live values.";break;
-        case SaveResult::Live: result=L"Saved. Profile and live values verified.";break;
+        case SaveResult::Live: result=L"Saved. Profile and device readings match.";break;
         }
         attempted=true;
     });
