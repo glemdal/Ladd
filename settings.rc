@@ -1,5 +1,27 @@
 #include <windows.h>
 1 ICON "Ladd.ico"
+1 VERSIONINFO
+FILEVERSION 1,1,0,0
+PRODUCTVERSION 1,1,0,0
+FILEOS 0x40004
+FILETYPE 1
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "FileDescription", "Ladd Settings"
+   VALUE "ProductName", "Ladd"
+   VALUE "FileVersion", "1.1.0"
+   VALUE "ProductVersion", "1.1.0"
+   VALUE "OriginalFilename", "LaddSettings.exe"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END
 100 DIALOGEX 0,0,254,274
 STYLE DS_SETFONT | DS_CENTER | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
 CAPTION "Ladd Settings"

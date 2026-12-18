@@ -8,7 +8,19 @@ Ladd puts the battery percentage next to the Windows clock. One little number, n
 
 *Example readings rendered by Ladd. Both connection modes follow the Windows taskbar theme.*
 
-[Download Ladd.exe for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.0.1/Ladd.exe) | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.0.1)
+## Pick your party
+
+**[Download the full kit for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.1.0/Ladd-1.1.0-win-x64.zip)** | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.1.0)
+
+Just here for the battery number? Grab the first file and you're done.
+
+| Download | What it does |
+| --- | --- |
+| [Ladd.exe](https://github.com/glemdal/Ladd/releases/download/v1.1.0/Ladd.exe) | Shows battery percentage in the tray. |
+| [LaddSettings.exe](https://github.com/glemdal/Ladd/releases/download/v1.1.0/LaddSettings.exe) | Edits a Superlight 2 onboard profile. Experimental. |
+| [LaddMeter.exe](https://github.com/glemdal/Ladd/releases/download/v1.1.0/LaddMeter.exe) | Counts movement reports for four seconds. |
+
+Extract the ZIP before running. Keep Settings and Meter together for **Test polling rate**. Only the tray app has an optional startup setting. All three builds are portable and unsigned.
 
 ## The 30-second setup
 
@@ -26,19 +38,25 @@ Seeing a **?** instead? Give the mouse a wiggle and click the icon. Ladd also ch
 
 ## Side quest: Ladd Settings
 
-Build `LaddSettings.exe` separately to edit the default DPI step on a Superlight 2 in onboard mode. The top line shows what the mouse reports over HID++. That Hz value can be misleading. The fields below are saved profile values, so they can differ if you switched steps.
+![Ladd Settings showing the DPI, wireless and USB rates, lift-off distance and Test polling rate button](settings.png)
+
+Open `LaddSettings.exe` to edit the default DPI step on a Superlight 2 in onboard mode. The top line shows what the mouse reports over HID++. That Hz value can be misleading. The fields below are saved profile values, so they can differ if you switched steps.
 
 - Set both axes together (100 to 32000 DPI, steps of 50), lift-off distance, wireless rate (up to 8000 Hz) and USB rate (up to 1000 Hz).
 - **Reload** discards your edits. **Restore** loads these four fields from a matching backup for review. It leaves buttons, macros and the other DPI steps alone.
 - **Save** asks for confirmation, checks the active profile again and backs up the 255-byte sector in `backups` beside the executable. Keep that folder private. Leave the mouse connected until verification finishes. Reconnect and reload if live values lag behind.
 
-**Experimental.** Only format 7, slot 1 and matching X/Y settings are supported. Writes replace the whole sector. An interruption could leave an invalid profile. Restore requires a readable profile. On a wireless Superlight 2, the DPI test went from 1000 to 100 and back to 1000. Both axes followed each change, and the final 255 bytes matched the original backup. Lift-off distance switched from Medium to Low and back. The 1.0.1 download is the tray app only.
+**Experimental.** Only format 7, slot 1 and matching X/Y settings are supported. Writes replace the whole sector. An interruption could leave an invalid profile. Restore requires a readable profile. On a wireless Superlight 2, the DPI test went from 1000 to 100 and back to 1000. Both axes followed each change, and the final 255 bytes matched the original backup. Lift-off distance switched from Medium to Low and back.
 
 Protocol references: [OpenMouse profile notes](https://github.com/OpenMouse-Project/mouse-protocol/blob/main/docs/logitech-onboard-profiles.md) and [Solaar](https://github.com/pwr-Solaar/Solaar).
 
 ## Training arc: Ladd Meter
 
 The mouse kept saying 1000 Hz. So I counted.
+
+![Ladd Meter showing 7482 Windows motion reports in four seconds, averaging 1870.50 Hz](meter.png)
+
+*Example result rendered with the total from the 2000 Hz test below.*
 
 Click **Test polling rate** in Settings or open `LaddMeter.exe` directly. Keep both files in the same folder and the meter window in front. Unsaved edits stay in Settings. The meter checks what your mouse is doing right now. Draw quick circles on your mouse pad until the bar fills. No clicks needed. If you slow down, the four-second streak starts over. Press Esc to close.
 
@@ -76,7 +94,8 @@ windres Ladd.rc -O coff -o Ladd.res.o
 clang++ Ladd.res.o -std=c++20 -Os -static -s -Wall main.cpp -mwindows -lhid -lsetupapi -lgdi32 -lshell32 -ladvapi32 -o Ladd.exe
 windres settings.rc -O coff -o settings.res.o
 clang++ settings.res.o -std=c++20 -Os -static -s -Wall settings.cpp -lcomdlg32 -ldwmapi -ladvapi32 -mwindows -lhid -lsetupapi -o LaddSettings.exe
-clang++ settings.res.o -std=c++20 -Os -static -s -Wall meter.cpp -mwindows -luser32 -lgdi32 -o LaddMeter.exe
+windres meter.rc -O coff -o meter.res.o
+clang++ meter.res.o -std=c++20 -Os -static -s -Wall meter.cpp -mwindows -luser32 -lgdi32 -o LaddMeter.exe
 ```
 
 ## Quick checks

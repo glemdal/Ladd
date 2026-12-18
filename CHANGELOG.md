@@ -1,6 +1,9 @@
 # Release notes
 
-## Unreleased / The training arc
+## [1.1.0](https://github.com/glemdal/Ladd/releases/tag/v1.1.0) / The training arc
+
+- Pick a single EXE or grab all three in the ZIP. Battery-only folks can stick with Ladd.exe.
+- Ladd Settings edits DPI, lift-off distance and polling rates on the Superlight 2. It's experimental. Keep the mouse connected during saves and keep your backups private.
 
 - **Test polling rate** now lives right under the rate controls in Settings. No more digging through folders mid-test.
 - Ladd Meter counts four seconds of mouse movement. Give it a few quick circles and see how many reports Windows gets.
