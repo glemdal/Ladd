@@ -6,7 +6,7 @@ A small Windows 11 tray utility for checking battery levels on Logitech receiver
 
 *Example readings rendered by Ladd. Both connection modes follow the Windows taskbar theme.*
 
-[Download Ladd.exe for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.0.0/Ladd.exe) | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.0.0)
+[Download Ladd.exe for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.0.1/Ladd.exe) | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.0.1)
 
 ## Compatibility
 
