@@ -3,11 +3,12 @@
 #include <algorithm>
 #include "battery.h"
 #include <shellapi.h>
+#include <dbt.h>
 #include <cstdio>
 
 static NOTIFYICONDATAW tray{};
 static UINT restartMessage;
-static bool busy;
+static bool busy, rescan;
 constexpr UINT iconMessage = WM_APP + 1, reading = WM_APP + 2;
 
 static Devices devices, pending;
@@ -112,14 +113,16 @@ static void paintPanel(HWND hwnd) {
                 break;
             }
         }
-        label(name,16,y+(offline ? 6 : 15),128,14,400,offline ? muted : fg);
+        const bool charging = !offline && row.status==1;
+        label(name,16,y+(offline || charging ? 6 : 15),128,14,400,offline ? muted : fg);
         if (offline) {
             wchar_t stamp[32];
             swprintf(stamp,32,L"Last seen %02d:%02d",row.time.wHour,row.time.wMinute);
             label(stamp,16,y+24,128,11,400,muted);
         }
+        if (charging) label(L"Charging",16,y+24,128,11,400,muted);
         wchar_t value[16];
-        swprintf(value,16,L"%ls%d%%",row.status==1 ? L"+ " : L"",row.last);
+        swprintf(value,16,L"%d%%",row.last);
         auto ink = offline ? muted : fg;
         if (!offline && row.percent <= 15)
             ink = light ? RGB(178,55,18) : RGB(255,154,113);
@@ -173,7 +176,14 @@ static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
         light = lightTaskbar();
         refresh(hwnd);
         return 0;
+    case WM_DEVICECHANGE:
+        if (w == DBT_DEVNODES_CHANGED) SetTimer(hwnd,2,900,nullptr);
+        return 0;
     case WM_TIMER:
+        if (w == 2) {
+            KillTimer(hwnd,2);
+            if (busy) { rescan=true; return 0; }
+        }
         refresh(hwnd);
         return 0;
     case reading: {
@@ -196,6 +206,7 @@ static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
         }
         if (!Shell_NotifyIconW(NIM_MODIFY,&tray)) Shell_NotifyIconW(NIM_ADD,&tray);
         if (old) DestroyIcon(old);
+        if (rescan) { rescan=false; refresh(hwnd); }
         return 0;
     }
     case iconMessage:
