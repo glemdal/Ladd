@@ -1,8 +1,8 @@
 #include <windows.h>
 1 ICON "Ladd.ico"
 1 VERSIONINFO
-FILEVERSION 1,3,0,0
-PRODUCTVERSION 1,3,0,0
+FILEVERSION 1,3,1,0
+PRODUCTVERSION 1,3,1,0
 FILEOS 0x40004
 FILETYPE 1
 BEGIN
@@ -12,8 +12,8 @@ BEGIN
   BEGIN
    VALUE "FileDescription", "Ladd"
    VALUE "ProductName", "Ladd"
-   VALUE "FileVersion", "1.3.0"
-   VALUE "ProductVersion", "1.3.0"
+   VALUE "FileVersion", "1.3.1"
+   VALUE "ProductVersion", "1.3.1"
    VALUE "OriginalFilename", "Ladd.exe"
   END
  END
@@ -29,9 +29,10 @@ CAPTION "About Ladd"
 FONT 10, "Segoe UI"
 BEGIN
  ICON 1,201,14,14,24,24
- LTEXT "Ladd  1.3.0",203,48,13,158,14
- LTEXT "I'll watch the battery. You play :)",-1,48,29,170,14
- LTEXT "By Glemdal   /   MIT License",-1,48,49,164,14
+ LTEXT "Ladd  1.3.1",203,48,13,158,14
+ LTEXT "I'll watch the battery. You play :)",205,48,29,170,14
+ LTEXT "By Glemdal   /   MIT License",206,48,49,164,14
+ CONTROL "",207,"Static",SS_LEFT | WS_CHILD | NOT WS_VISIBLE,46,9,175,65
  PUSHBUTTON "GitHub",202,12,80,45,22
  PUSHBUTTON "Check for updates",204,62,80,102,22
  DEFPUSHBUTTON "Close",IDOK,169,80,45,22

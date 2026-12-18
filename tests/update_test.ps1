@@ -15,6 +15,13 @@ try {
     Check (@(Get-LaddPlan $release '1.10.0' $dir).Count -eq 0)
     Check (@(Get-LaddPlan $release '2.0.0' $dir).Count -eq 0)
     Check (@(Get-LaddPlan $release '1.9.9' $dir).Count -eq 1)
+    $shared=[IO.MemoryMappedFiles.MemoryMappedFile]::CreateNew(('LaddTest'+[guid]::NewGuid()),24)
+    $view=$shared.CreateViewAccessor()
+    $trayProcess=Get-Process -Id $PID
+    $view.Write(4,[int]-1)
+    $single=@(Get-LaddPlan $release '1.9.9' $dir)
+    Check (!(Request-LaddInstall $view $trayProcess $release $single))
+    Check ($view.ReadInt32(20) -eq 0)
     $assets[0].digest='wrong'
     $failed=$false
     try { Get-LaddPlan $release '1.0.0' $dir } catch { $failed=$true }
@@ -23,6 +30,16 @@ try {
     foreach($asset in $assets){[IO.File]::WriteAllText((Join-Path $dir $asset.name),'old')}
     $plan=@(Get-LaddPlan $release '1.0.0' $dir)
     Check ($plan.Count -eq 3)
+    $view.Write(4,[int]1)
+    Check (Request-LaddInstall $view $trayProcess $release $plan)
+    Check ($view.ReadInt32(0) -eq 1 -and $view.ReadInt32(20) -eq 3)
+    Check ($view.ReadInt32(8) -eq 1 -and $view.ReadInt32(12) -eq 10 -and $view.ReadInt32(16) -eq 0)
+    $view.Write(4,[int]-1)
+    Check (!(Wait-LaddDecision $view $trayProcess 2))
+    $view.Write(4,[int]2)
+    Check (Wait-LaddDecision $view $trayProcess 2)
+    $view.Dispose()
+    $shared.Dispose()
     foreach($case in 'locked','bad hash','success'){
         foreach($app in $plan){[IO.File]::WriteAllText((Join-Path $stage $app.Name),'new')}
         if($case -eq 'bad hash'){[IO.File]::WriteAllText((Join-Path $stage 'LaddMeter.exe'),'bad')}

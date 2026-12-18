@@ -10,15 +10,15 @@ Ladd puts the battery percentage next to the Windows clock. One little number, n
 
 ## Downloads
 
-**[Download the full kit for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.3.0/Ladd-1.3.0-win-x64.zip)** | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.3.0)
+**[Download the full kit for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.3.1/Ladd-1.3.1-win-x64.zip)** | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.3.1)
 
 Just here for the battery number? Grab the first file and you're done.
 
 | Download | What it does |
 | --- | --- |
-| [Ladd.exe](https://github.com/glemdal/Ladd/releases/download/v1.3.0/Ladd.exe) | Shows battery percentage in the tray. |
-| [LaddSettings.exe](https://github.com/glemdal/Ladd/releases/download/v1.3.0/LaddSettings.exe) | Reads Superlight settings. Experimental editing on Superlight 2. |
-| [LaddMeter.exe](https://github.com/glemdal/Ladd/releases/download/v1.3.0/LaddMeter.exe) | Counts movement reports for four seconds. |
+| [Ladd.exe](https://github.com/glemdal/Ladd/releases/download/v1.3.1/Ladd.exe) | Shows battery percentage in the tray. |
+| [LaddSettings.exe](https://github.com/glemdal/Ladd/releases/download/v1.3.1/LaddSettings.exe) | Reads Superlight settings. Experimental editing on Superlight 2. |
+| [LaddMeter.exe](https://github.com/glemdal/Ladd/releases/download/v1.3.1/LaddMeter.exe) | Counts movement reports for four seconds. |
 
 Extract the ZIP before running. Keep Settings and Meter together for **Test polling rate**. Only the tray app has an optional startup setting. All three builds are portable and unsigned.
 
@@ -40,11 +40,11 @@ Startup is off by default. If you turn it on, turn it off again before moving or
 
 ## Check for updates
 
-**Coming from 1.1.1 or earlier?** One last manual swap :) Exit Ladd, close Settings and Meter, then replace the EXEs you use with the 1.3.0 downloads above. Keep your `backups` folder and start `Ladd.exe` again.
+**Older prompt hidden or using 1.1.1 or earlier?** Exit Ladd, close Settings and Meter, then replace the EXEs you use with the 1.3.1 downloads above. Keep your `backups` folder and start `Ladd.exe` again.
 
 1. Right-click the battery number and choose **About Ladd → Check for updates**.
 2. Ladd checks the latest stable release on GitHub. If you're up to date, you're done.
-3. If there's a newer version, review the file list, close Settings and Meter, then choose **Yes** to download and install. Choose **No** to skip it.
+3. If there's a newer version, review the file list, close Settings and Meter, then choose **Install and restart**. **Cancel** stops the check or download before installation.
 
 Ladd checks each download against the SHA-256 digest on GitHub, replaces only the Ladd apps already in that folder and restarts the tray. Your preferences and backups stay put. Keep the apps in a folder you can write to. The files are unsigned, so you're trusting this repo and GitHub.
 

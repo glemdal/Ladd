@@ -23,6 +23,33 @@ int main(int argc,char** argv){
     DestroyMenu(menu);
     HWND about=CreateDialogW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(200),nullptr,aboutProc);
     assert(about && GetDlgItem(about,202) && GetDlgItem(about,204) && GetDlgItem(about,IDOK));
+    if(mask==0){
+        for(int action:{0,1,2}){
+            assert(update::start(about));
+            HANDLE child=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,GetProcessId(update::worker));
+            assert(child);
+            auto waitState=[&](LONG expected){
+                for(int i=0;i<400 && update::channel->state!=expected;i++)
+                    assert(WaitForSingleObject(child,25)==WAIT_TIMEOUT);
+                assert(update::channel->state==expected);
+            };
+            waitState(1);
+            update::poll(about);
+            wchar_t prompt[256]{};
+            GetDlgItemTextW(about,207,prompt,256);
+            assert(wcsstr(prompt,L"1.4.3") && wcsstr(prompt,L"LaddMeter.exe") && !wcsstr(prompt,L"LaddSettings.exe"));
+            if(action){
+                SendMessageW(about,WM_COMMAND,204,0);
+                waitState(2);
+            }
+            if(action==2)update::reset(about,2);
+            else SendMessageW(about,WM_COMMAND,IDCANCEL,0);
+            DWORD code=1;
+            assert(!update::worker && WaitForSingleObject(child,5000)==WAIT_OBJECT_0);
+            assert(GetExitCodeProcess(child,&code) && code==(action==2?0:2));
+            CloseHandle(child);
+        }
+    }
     DestroyWindow(about);
     Devices d;
     d.count=1;

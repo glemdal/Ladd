@@ -43,7 +43,33 @@ function Install-LaddFiles($plan,$stage) {
     }
 }
 
+# 24-byte shared record: worker state, tray decision, version and optional files.
+function Wait-LaddDecision($view,$tray,[int]$state) {
+    $view.Write(0,$state)
+    while ($true) {
+        $decision = $view.ReadInt32(4)
+        if ($decision -eq $state) { return $true }
+        if ($decision -lt 0) { return $false }
+        if ($tray.HasExited) { return ($view.ReadInt32(4) -eq $state) }
+        Start-Sleep -Milliseconds 200
+    }
+}
+
+function Request-LaddInstall($view,$tray,$release,$plan) {
+    $version = [version]$release.tag_name.Substring(1)
+    $mask = 0
+    if ($plan.Name -contains 'LaddSettings.exe') { $mask += 1 }
+    if ($plan.Name -contains 'LaddMeter.exe') { $mask += 2 }
+    $view.Write(8,$version.Major)
+    $view.Write(12,$version.Minor)
+    $view.Write(16,$version.Build)
+    $view.Write(20,[int]$mask)
+    return Wait-LaddDecision $view $tray 1
+}
+
 function Invoke-LaddUpdate {
+    $map = [System.IO.MemoryMappedFiles.MemoryMappedFile]::OpenExisting($channelName)
+    $view = $map.CreateViewAccessor()
     $tray = Get-Process -Id $trayId
     $exe = $tray.Path
     $root = [IO.Path]::GetDirectoryName($exe)
@@ -52,19 +78,15 @@ function Invoke-LaddUpdate {
     $release = Invoke-RestMethod 'https://api.github.com/repos/glemdal/Ladd/releases/latest' -TimeoutSec 15
     $plan = @(Get-LaddPlan $release $version $root)
     if (!$plan.Count) { exit 0 }
-    Add-Type -AssemblyName System.Windows.Forms
-    $prompt = 'Install Ladd ' + $release.tag_name + ' from GitHub and restart Ladd?' +
-        [Environment]::NewLine + [Environment]::NewLine + ($plan.Name -join ', ') +
-        [Environment]::NewLine + 'Close Settings and Meter first.'
-    if ([Windows.Forms.MessageBox]::Show($prompt,'Ladd','YesNo','Question','Button2') -ne 'Yes') { exit 2 }
+    if (!(Request-LaddInstall $view $tray $release $plan)) { exit 2 }
     $stage = [IO.Path]::Combine($root,'.ladd-'+[guid]::NewGuid())
-    $ready = [Threading.EventWaitHandle]::OpenExisting('Local\LaddUpdate'+$trayId)
     $stopped = $false
     $installed = $false
     try {
         [void][IO.Directory]::CreateDirectory($stage)
         foreach ($app in $plan) {
             $file = [IO.Path]::Combine($stage,$app.Name)
+            if ($tray.HasExited -or $view.ReadInt32(4) -lt 0) { exit 2 }
             Invoke-WebRequest -UseBasicParsing -Uri $app.Url -OutFile $file -TimeoutSec 45
             if ('sha256:' + (Get-FileHash -LiteralPath $file).Hash -ne $app.Digest) { throw 'Bad digest' }
             if ($app.Name -ne 'Ladd.exe') {
@@ -73,16 +95,16 @@ function Invoke-LaddUpdate {
             }
         }
         if ($tray.HasExited) { throw 'Tray exited' }
-        [void]$ready.Set()
+        if (!(Wait-LaddDecision $view $tray 2)) { exit 2 }
         if (!$tray.WaitForExit(10000)) { throw 'Tray still running' }
         $stopped = $true
         Install-LaddFiles $plan $stage
         $installed = $true
     } catch {
         if (!$stopped) { exit 3 }
-        [void][Windows.Forms.MessageBox]::Show('Update failed. Check the files in '+$stage,'Ladd')
     } finally {
-        if ($stopped) { Start-Process -FilePath $exe -WorkingDirectory $root }
+        if ($installed) { Start-Process -FilePath $exe -WorkingDirectory $root }
+        elseif ($stopped) { Start-Process -FilePath $exe -WorkingDirectory $root -ArgumentList '--update-failed' }
         if ($installed -or !$stopped) {
             foreach ($app in $plan) {
                 $file = [IO.Path]::Combine($stage,$app.Name)

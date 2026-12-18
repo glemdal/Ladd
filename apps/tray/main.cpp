@@ -229,11 +229,12 @@ static INT_PTR CALLBACK aboutProc(HWND w,UINT msg,WPARAM wp,LPARAM){
         return TRUE;
     }
     if(msg==WM_TIMER && wp==10){update::poll(w);return TRUE;}
-    if(msg==WM_CLOSE && update::worker)return TRUE;
+    if(msg==WM_CLOSE && update::worker){update::reset(w);EndDialog(w,0);return TRUE;}
     if(msg!=WM_COMMAND)return FALSE;
     switch(LOWORD(wp)){
     case 204:
-        if(!update::worker && !update::start(w))
+        if(update::worker)update::approve(w);
+        else if(!update::start(w))
             MessageBoxW(w,L"Windows PowerShell couldn't start.",L"Ladd",MB_ICONWARNING);
         return TRUE;
     case 202:
@@ -241,7 +242,7 @@ static INT_PTR CALLBACK aboutProc(HWND w,UINT msg,WPARAM wp,LPARAM){
             MessageBoxW(w,L"Visit github.com/glemdal/Ladd",L"Ladd",MB_OK);
         return TRUE;
     case IDOK: case IDCANCEL:
-        if(update::worker)return TRUE;
+        if(update::worker){update::reset(w);return TRUE;}
         EndDialog(w,0);
         return TRUE;
     }
@@ -372,7 +373,7 @@ static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
     return DefWindowProcW(hwnd,msg,w,l);
 }
 
-int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int) {
+int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR args,int) {
     if (!CreateMutexW(nullptr,FALSE,L"Local\\Ladd.SingleInstance") ||
         GetLastError() == ERROR_ALREADY_EXISTS) return 0;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -402,6 +403,8 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int) {
     tray.uCallbackMessage = iconMessage;
     SetTimer(hwnd,1,60000,nullptr);
     refresh(hwnd);
+    if(!strcmp(args,"--update-failed"))
+        MessageBoxW(nullptr,L"Update failed. Check the .ladd- folder beside Ladd.exe for recovery files.",L"Ladd",MB_ICONWARNING);
     MSG msg;
     while (GetMessageW(&msg,nullptr,0,0)>0) DispatchMessageW(&msg);
     return 0;

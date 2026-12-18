@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(Ladd VERSION 1.3.0 LANGUAGES CXX RC)
+project(Ladd VERSION 1.3.1 LANGUAGES CXX RC)
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS apps/tray/update.ps1)
 file(READ apps/tray/update.ps1 UPDATE_SCRIPT)
@@ -46,6 +46,17 @@ if(BUILD_TESTING)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS tests/update_test.ps1)
     file(READ tests/update_test.ps1 UPDATE_TEST)
     string(REGEX REPLACE "Invoke-LaddUpdate[\r\n]*$" "" UPDATE_FUNCTIONS "${UPDATE_SCRIPT}")
+    # Exercise the real child process and dialog without network or file replacement.
+    set(UPDATE_SCRIPT "${UPDATE_FUNCTIONS}
+$map=[IO.MemoryMappedFiles.MemoryMappedFile]::OpenExisting($channelName)
+$view=$map.CreateViewAccessor()
+$tray=Get-Process -Id $trayId
+$plan=@([pscustomobject]@{Name='Ladd.exe'},[pscustomobject]@{Name='LaddMeter.exe'})
+if (!(Request-LaddInstall $view $tray @{tag_name='v1.4.3'} $plan)) { exit 2 }
+if (!(Wait-LaddDecision $view $tray 2)) { exit 2 }
+exit 0")
+    configure_file(apps/tray/update_script.h.in test_update_script.h @ONLY)
+    target_compile_definitions(menu_test PRIVATE LADD_TEST_UPDATE)
     add_test(NAME update_test COMMAND powershell.exe -NoProfile -NonInteractive
         -Command "${UPDATE_FUNCTIONS}\n${UPDATE_TEST}")
     add_test(NAME menu_test COMMAND ${CMAKE_COMMAND}

@@ -1,5 +1,9 @@
 # Release notes
 
+## [1.3.1](https://github.com/glemdal/Ladd/releases/tag/v1.3.1) / Confirm updates in About Ladd
+
+Review the version and file list directly in About Ladd. Choose Install and restart or Cancel. Checks time out after 30 seconds and downloads after 3 minutes. You can cancel until the verified files are handed off for installation.
+
 ## [1.3.0](https://github.com/glemdal/Ladd/releases/tag/v1.3.0) / Meter for more mice
 
 Meter locks onto the first mouse that sends relative movement through Windows Raw Input. Keep other mice still and move in quick circles for four seconds. Restart Meter to switch mice.
