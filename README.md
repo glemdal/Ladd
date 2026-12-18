@@ -8,7 +8,7 @@ Ladd puts the battery percentage next to the Windows clock. One little number, n
 
 *Example readings rendered by Ladd. Both connection modes follow the Windows taskbar theme.*
 
-## Pick your party
+## Downloads
 
 **[Download the full kit for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.1.0/Ladd-1.1.0-win-x64.zip)** | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.1.0)
 
@@ -32,11 +32,11 @@ Startup is off by default. If you turn it on, turn it off again before moving or
 
 ## What the number means
 
-The lowest live battery wins. Click to see each device and who's charging. A dimmed row with a time is the last reading before a device went quiet. It doesn't count toward the tray number.
+The number shows the lowest battery level among devices that are awake. Click to see each device and who's charging. A dimmed row with a time is the last reading before a device went quiet. It doesn't count toward the tray number.
 
 Seeing a **?** instead? Give the mouse a wiggle and click the icon. Ladd also checks once a minute and when devices change.
 
-## Side quest: Ladd Settings
+## Ladd Settings
 
 ![Ladd Settings showing the DPI, wireless and USB rates, lift-off distance and Test polling rate button](settings.png)
 
@@ -50,9 +50,9 @@ Open `LaddSettings.exe` to edit the default DPI step on a Superlight 2 in onboar
 
 Protocol references: [OpenMouse profile notes](https://github.com/OpenMouse-Project/mouse-protocol/blob/main/docs/logitech-onboard-profiles.md) and [Solaar](https://github.com/pwr-Solaar/Solaar).
 
-## Training arc: Ladd Meter
+## Ladd Meter
 
-The mouse kept saying 1000 Hz. So I counted.
+The mouse kept saying 1000 Hz. So I counted. (•ᴗ•)
 
 ![Ladd Meter showing 7482 Windows motion reports in four seconds, averaging 1870.50 Hz](meter.png)
 
@@ -72,7 +72,7 @@ Meter counts nonzero movement reports delivered by Windows Raw Input. Speed, mot
 ## Tested on my desk
 
 - **Ladd** - PRO X SUPERLIGHT 2 over LIGHTSPEED (046D:C54D) and USB (046D:C09B).
-- **Ladd Settings** - the same mouse over LIGHTSPEED, plus a USB read-back of the restored profile. Writing over USB is untested.
+- **Ladd Settings** - the same mouse over LIGHTSPEED and USB. With the cable plugged in, the mouse reported 1050 DPI, 500 Hz and Low after saving. I switched back to 1000 DPI, 1000 Hz and Medium and checked all 255 bytes against the backup. A perfect match.
 
 The tray supports up to 12 rows across compatible HID++ receivers. I've tested multi-device layouts with simulated readings. Other models and Bluetooth are still unverified.
 
