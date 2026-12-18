@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(VoltTray VERSION 0.1.0 LANGUAGES CXX)
+project(VoltTray VERSION 0.2.0 LANGUAGES CXX)
 add_executable(VoltTray WIN32 main.cpp battery.h)
 target_compile_features(VoltTray PRIVATE cxx_std_20)
 target_link_libraries(VoltTray PRIVATE hid setupapi gdi32 shell32)
