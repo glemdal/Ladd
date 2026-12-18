@@ -1,12 +1,11 @@
 # Release notes
 
-## Unreleased / 1.1.1
+## [1.1.1](https://github.com/glemdal/Ladd/releases/tag/v1.1.1) / One more game :)
 
 - A little heads-up at 15% if you want one. Right-click the tray number to turn it on.
 - About Ladd puts the version, license and GitHub link in one place.
 - Windows now builds and tests all three apps on GitHub.
-
-- Right-click the battery number to open Ladd Settings or Ladd Meter. The shortcuts appear only for apps next to Ladd.exe. Just the battery app? Your menu stays the same.
+- Right-click the battery number to open Ladd Settings or Ladd Meter. The shortcuts appear only for apps next to Ladd.exe. Running solo? The shortcuts stay hidden.
 - The three apps now have their own source folders and share a tiny launcher.
 
 ## [1.1.0](https://github.com/glemdal/Ladd/releases/tag/v1.1.0) / Settings & Meter

@@ -40,3 +40,41 @@ jobs:
           path: build/package/
           if-no-files-found: error
           retention-days: 14
+
+  publish:
+    needs: windows
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'glemdal/Ladd' && github.event.head_commit.message == 'Ladd 1.1.1 - one more game :)'
+    runs-on: windows-2022
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Publish the tested 1.1.1 build
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: glemdal/Ladd
+        run: |
+          gh run download $env:GITHUB_RUN_ID -n Ladd-win-x64 -D kit
+          if ($LASTEXITCODE) { exit 1 }
+          Set-Location kit
+          $apps = @('Ladd.exe','LaddSettings.exe','LaddMeter.exe')
+          $zip = 'Ladd-1.1.1-win-x64.zip'
+          Compress-Archive -LiteralPath ($apps + 'LICENSE') -DestinationPath $zip
+          Expand-Archive $zip check
+          foreach ($file in ($apps + 'LICENSE')) {
+            if ((Get-FileHash $file).Hash -ne (Get-FileHash "check/$file").Hash) { throw $file }
+          }
+          @'
+          One more game? I'll watch the battery :)
+
+          - Right-click the tray number to turn on a little heads-up at 15%. Off by default.
+          - Keep Settings and Meter next to Ladd.exe and they show up in the same menu. They only run when you open them.
+          - About Ladd has the version, license and a shortcut back here.
+
+          Grab **Ladd.exe** for the battery number alone or unpack the **Windows x64 ZIP** for all three apps. Portable and unsigned. Keep your backups folder when updating.
+
+          Settings is still experimental and made for the Superlight 2. It checks a local backup before writing. Leave the mouse connected until it finishes.
+          '@ | Set-Content notes.md
+          gh release create v1.1.1 @apps $zip --target $env:GITHUB_SHA --title 'Ladd 1.1.1 - One more game :)' --notes-file notes.md --latest
+          if ($LASTEXITCODE) { exit 1 }

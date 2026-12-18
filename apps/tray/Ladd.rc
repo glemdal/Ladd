@@ -30,7 +30,7 @@ FONT 10, "Segoe UI"
 BEGIN
  ICON 1,201,14,14,24,24
  LTEXT "Ladd  1.1.1",203,48,13,158,14
- LTEXT "Battery levels at a glance.",-1,48,29,170,14
+ LTEXT "I'll watch the battery. You play :)",-1,48,29,170,14
  LTEXT "By Glemdal   /   MIT License",-1,48,49,164,14
  PUSHBUTTON "GitHub",202,14,80,74,22
  DEFPUSHBUTTON "Close",IDOK,138,80,74,22

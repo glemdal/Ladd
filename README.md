@@ -10,15 +10,15 @@ Ladd puts the battery percentage next to the Windows clock. One little number, n
 
 ## Downloads
 
-**[Download the full kit for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.1.0/Ladd-1.1.0-win-x64.zip)** | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.1.0)
+**[Download the full kit for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.1.1/Ladd-1.1.1-win-x64.zip)** | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.1.1)
 
 Just here for the battery number? Grab the first file and you're done.
 
 | Download | What it does |
 | --- | --- |
-| [Ladd.exe](https://github.com/glemdal/Ladd/releases/download/v1.1.0/Ladd.exe) | Shows battery percentage in the tray. |
-| [LaddSettings.exe](https://github.com/glemdal/Ladd/releases/download/v1.1.0/LaddSettings.exe) | Edits a Superlight 2 onboard profile. Experimental. |
-| [LaddMeter.exe](https://github.com/glemdal/Ladd/releases/download/v1.1.0/LaddMeter.exe) | Counts movement reports for four seconds. |
+| [Ladd.exe](https://github.com/glemdal/Ladd/releases/download/v1.1.1/Ladd.exe) | Shows battery percentage in the tray. |
+| [LaddSettings.exe](https://github.com/glemdal/Ladd/releases/download/v1.1.1/LaddSettings.exe) | Edits a Superlight 2 onboard profile. Experimental. |
+| [LaddMeter.exe](https://github.com/glemdal/Ladd/releases/download/v1.1.1/LaddMeter.exe) | Counts movement reports for four seconds. |
 
 Extract the ZIP before running. Keep Settings and Meter together for **Test polling rate**. Only the tray app has an optional startup setting. All three builds are portable and unsigned.
 
@@ -28,7 +28,11 @@ Extract the ZIP before running. Keep Settings and Meter together for **Test poll
 2. Look beside the clock. If the number's hiding behind the little arrow, drag it out.
 3. Left-click for a fresh reading. Right-click for **Start with Windows**, **Refresh** or **Exit Ladd**.
 
-**Coming in 1.1.1** | Put `LaddSettings.exe` or `LaddMeter.exe` next to `Ladd.exe` and right-click the battery number. You'll see a shortcut for each app in that folder. Nothing else starts until you click. Right-click for **About Ladd** to check the version, license and GitHub link. The downloads above are still 1.1.0.
+Put `LaddSettings.exe` or `LaddMeter.exe` next to `Ladd.exe` and right-click the battery number. You'll see a shortcut for each app in that folder. Nothing else starts until you click. Right-click for **About Ladd** to check the version, license and GitHub link.
+
+| Right-click menu | About Ladd |
+| :---: | :---: |
+| ![Ladd tray menu with both tools, battery alert and startup enabled](docs/images/menu.png) | ![About Ladd showing version 1.1.1 and the GitHub button](docs/images/about.png) |
 
 **Battery alert at 15%** is off by default. Turn it on in the same menu and Windows will get one notification per device when a reading hits 15% or lower. Charging or sleeping devices stay quiet. A reading above 15% resets the alert. Your choice survives restarts. Windows notification settings can silence the message.
 
@@ -47,8 +51,8 @@ Seeing a **?** instead? Give the mouse a wiggle and click the icon. Ladd also ch
 Open `LaddSettings.exe` to edit the default DPI step on a Superlight 2 in onboard mode. The top line shows what the mouse reports over HID++. That Hz value can be misleading. The fields below are saved profile values, so they can differ if you switched steps.
 
 - Set both axes together (100 to 32000 DPI, steps of 50), lift-off distance, wireless rate (up to 8000 Hz) and USB rate (up to 1000 Hz).
-- **Reload** discards your edits. **Restore** loads these four fields from a matching backup for review. It leaves buttons, macros and the other DPI steps alone.
-- **Save** asks for confirmation, checks the active profile again and backs up the 255-byte sector in `backups` beside the executable. Keep that folder private. Leave the mouse connected until verification finishes. Reconnect and reload if live values lag behind.
+- **Reload** discards your edits. **Restore** loads these four fields from a matching backup for review. Click **Save** to apply them. It leaves buttons, macros and the other DPI steps alone.
+- **Save** asks for confirmation, checks the active profile again and backs up the 255-byte sector in `backups` beside the executable. Settings reads the file back and checks every byte before writing to the mouse. If the backup fails, the mouse stays as it was. Keep that folder private. Leave the mouse connected until verification finishes. Reconnect and reload if live values lag behind.
 
 **Experimental.** Only format 7, slot 1 and matching X/Y settings are supported. Writes replace the whole sector. An interruption could leave an invalid profile. Restore requires a readable profile. On a wireless Superlight 2, the DPI test went from 1000 to 100 and back to 1000. Both axes followed each change, and the final 255 bytes matched the original backup. Lift-off distance switched from Medium to Low and back.
 
