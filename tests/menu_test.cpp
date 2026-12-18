@@ -2,6 +2,10 @@
 #include <cassert>
 
 int main(int argc,char** argv){
+    assert(batterySlots(L"hid#vid_046d&pid_c094&mi_01")==1);
+    assert(batterySlots(L"hid#vid_046d&pid_c09b&mi_01")==1);
+    assert(batterySlots(L"hid#vid_046d&pid_c54d&mi_01")==6);
+    assert(batterySlots(L"hid#vid_046d&pid_c52b&mi_01")==6);
     assert(argc==2);
     int mask=argv[1][0]-'0';
     HMENU menu=trayMenu();

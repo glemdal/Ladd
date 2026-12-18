@@ -10,15 +10,15 @@ Ladd puts the battery percentage next to the Windows clock. One little number, n
 
 ## Downloads
 
-**[Download the full kit for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.2.0/Ladd-1.2.0-win-x64.zip)** | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.2.0)
+**[Download the full kit for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.2.1/Ladd-1.2.1-win-x64.zip)** | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.2.1)
 
 Just here for the battery number? Grab the first file and you're done.
 
 | Download | What it does |
 | --- | --- |
-| [Ladd.exe](https://github.com/glemdal/Ladd/releases/download/v1.2.0/Ladd.exe) | Shows battery percentage in the tray. |
-| [LaddSettings.exe](https://github.com/glemdal/Ladd/releases/download/v1.2.0/LaddSettings.exe) | Edits a Superlight 2 onboard profile. Experimental. |
-| [LaddMeter.exe](https://github.com/glemdal/Ladd/releases/download/v1.2.0/LaddMeter.exe) | Counts movement reports for four seconds. |
+| [Ladd.exe](https://github.com/glemdal/Ladd/releases/download/v1.2.1/Ladd.exe) | Shows battery percentage in the tray. |
+| [LaddSettings.exe](https://github.com/glemdal/Ladd/releases/download/v1.2.1/LaddSettings.exe) | Edits a Superlight 2 onboard profile. Experimental. |
+| [LaddMeter.exe](https://github.com/glemdal/Ladd/releases/download/v1.2.1/LaddMeter.exe) | Counts movement reports for four seconds. |
 
 Extract the ZIP before running. Keep Settings and Meter together for **Test polling rate**. Only the tray app has an optional startup setting. All three builds are portable and unsigned.
 
@@ -40,7 +40,7 @@ Startup is off by default. If you turn it on, turn it off again before moving or
 
 ## Check for updates
 
-**Coming from 1.1.1 or earlier?** One last manual swap :) Exit Ladd, close Settings and Meter, then replace the EXEs you use with the 1.2.0 downloads above. Keep your `backups` folder and start `Ladd.exe` again.
+**Coming from 1.1.1 or earlier?** One last manual swap :) Exit Ladd, close Settings and Meter, then replace the EXEs you use with the 1.2.1 downloads above. Keep your `backups` folder and start `Ladd.exe` again.
 
 1. Right-click the battery number and choose **About Ladd → Check for updates**.
 2. Ladd checks the latest stable release on GitHub. If you're up to date, you're done.
@@ -93,6 +93,8 @@ Meter counts nonzero movement reports delivered by Windows Raw Input. Speed, mot
 
 - **Ladd** - PRO X SUPERLIGHT 2 over LIGHTSPEED (046D:C54D) and USB (046D:C09B).
 - **Ladd Settings** - the same mouse over LIGHTSPEED and USB. With the cable plugged in, the mouse reported 1050 DPI, 500 Hz and Low after saving. I switched back to 1000 DPI, 1000 Hz and Medium and checked all 255 bytes against the backup. A perfect match.
+
+- **Original PRO X SUPERLIGHT** - A tester confirmed wireless battery readings and charging detection. The USB duplicate fix still needs a hardware retest.
 
 The tray supports up to 12 rows across compatible HID++ receivers. I've tested multi-device layouts with simulated readings. Other models and Bluetooth are still unverified.
 

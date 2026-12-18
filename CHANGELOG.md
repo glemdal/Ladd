@@ -1,5 +1,9 @@
 # Release notes
 
+## [1.2.1](https://github.com/glemdal/Ladd/releases/tag/v1.2.1) / One row for Superlight
+
+Ladd now checks one slot on the original wired PRO X SUPERLIGHT (046D:C094) to prevent six identical charging entries. The tray displays “PRO X Wireless” as “Superlight”. Receivers still support multiple devices. Settings and Meter functionality is unchanged.
+
 ## [1.2.0](https://github.com/glemdal/Ladd/releases/tag/v1.2.0) / One last manual swap :)
 
 - Check for updates from About Ladd. One click to look, one more to install. If you only use the tray app, that's all you get.

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(Ladd VERSION 1.2.0 LANGUAGES CXX RC)
+project(Ladd VERSION 1.2.1 LANGUAGES CXX RC)
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS apps/tray/update.ps1)
 file(READ apps/tray/update.ps1 UPDATE_SCRIPT)

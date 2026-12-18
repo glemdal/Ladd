@@ -23,9 +23,9 @@ struct Devices {
     }
 };
 
-// The wired Superlight 2 echoes every slot number. It is one endpoint.
-static bool wiredSuperlight(const wchar_t* path) {
-    return wcsstr(path,L"vid_046d&pid_c09b") != nullptr;
+// Both wired Superlights echo every slot. Receivers can have distinct devices.
+static int batterySlots(const wchar_t* path) {
+    return (wcsstr(path,L"vid_046d&pid_c094") || wcsstr(path,L"vid_046d&pid_c09b")) ? 1 : 6;
 }
 
 static void readName(HANDLE device, BYTE slot, Battery& row) {
@@ -41,7 +41,9 @@ static void readName(HANDLE device, BYTE slot, Battery& row) {
         memcpy(name+pos,r+4,length-pos<16 ? length-pos : 16);
     }
     MultiByteToWideChar(CP_UTF8,0,name,-1,row.name,80);
-    if ((!wcscmp(row.name,L"PRO X 2") && (wiredSuperlight(row.path) || wcsstr(row.path,L"pid_c54d"))) ||
+    if (!wcscmp(row.name,L"PRO X Wireless"))
+        wcscpy_s(row.name,80,L"Superlight");
+    else if ((!wcscmp(row.name,L"PRO X 2") && (wcsstr(row.path,L"pid_c09b") || wcsstr(row.path,L"pid_c54d"))) ||
         !wcscmp(row.name,L"PRO X SUPERLIGHT 2"))
         wcscpy_s(row.name,80,L"Superlight 2");
 }
@@ -49,7 +51,7 @@ static void readName(HANDLE device, BYTE slot, Battery& row) {
 static Devices readDevices(const Devices& old) {
     Devices result;
     visitInterfaces([&](HANDLE device, const wchar_t* path) {
-        const int slots = wiredSuperlight(path) ? 1 : 6;
+        const int slots = batterySlots(path);
         for (BYTE slot=1;slot<=slots && result.count<12;++slot) {
             Battery row;
             for (int j=0;j<old.count;++j)
