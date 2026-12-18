@@ -10,9 +10,7 @@ static UINT restartMessage;
 static bool busy;
 constexpr UINT iconMessage = WM_APP + 1, reading = WM_APP + 2;
 
-static Battery current;
-static SYSTEMTIME updated{};
-static int last = -1;
+static Devices devices, pending;
 static bool light, menuOpen;
 
 static bool lightTaskbar() {
@@ -68,8 +66,8 @@ static HICON makeIcon(int percent) {
 static void refresh(HWND hwnd) {
     if (busy) return;
     busy = QueueUserWorkItem([](void* context) -> DWORD {
-        auto b = readBattery();
-        PostMessageW(static_cast<HWND>(context),reading,b.percent+1,b.status);
+        pending = readDevices(devices);
+        PostMessageW(static_cast<HWND>(context),reading,0,0);
         return 0;
     }, hwnd, WT_EXECUTEDEFAULT);
 }
@@ -96,51 +94,60 @@ static void paintPanel(HWND hwnd) {
         auto old = SelectObject(dc,font);
         SetTextColor(dc,color);
         RECT r{px(x),px(y),px(x+width),px(y+size+8)};
-        DrawTextW(dc,text,-1,&r,DT_SINGLELINE|DT_VCENTER|align);
+        DrawTextW(dc,text,-1,&r,DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS|DT_NOPREFIX|align);
         SelectObject(dc,old);
         DeleteObject(font);
     };
-    // A single row. Only show status text when it changes the reading.
-    const bool offline = current.percent < 0;
-    auto pen = CreatePen(PS_SOLID,px(1),muted);
-    auto previous = SelectObject(dc,pen);
-    SelectObject(dc,GetStockObject(NULL_BRUSH));
-    RoundRect(dc,px(16),px(16),px(31),px(37),px(14),px(14));
-    MoveToEx(dc,px(23),px(20),nullptr);
-    LineTo(dc,px(23),px(25));
-    SelectObject(dc,previous);
-    DeleteObject(pen);
-
-    wchar_t name[40] = L"Mouse";
-    if (offline && last >= 0)
-        swprintf(name,40,L"Last seen %02d:%02d",updated.wHour,updated.wMinute);
-    else if (offline) wcscpy_s(name,40,L"No response");
-    else if (current.status == 1) wcscpy_s(name,40,L"Charging");
-    label(name,43,15,113,14,400,offline ? muted : fg);
-    wchar_t value[12] = L"\u2014";
-    if (last >= 0) swprintf(value,12,L"%d%%",last);
-    auto ink = offline ? muted : fg;
-    if (!offline && current.percent <= 15)
-        ink = light ? RGB(178,55,18) : RGB(255,154,113);
-    label(value,157,14,51,16,600,ink,DT_RIGHT);
+    if (!devices.count) label(L"No active device",16,15,192,14,400,muted);
+    for (int i=0;i<devices.count;++i) {
+        const auto& row = devices.rows[i];
+        const int y = i*44;
+        const bool offline = row.percent < 0;
+        wchar_t name[100]{};
+        if (row.name[0]) wcscpy_s(name,100,row.name);
+        else swprintf(name,100,L"Device %d",i+1);
+        for (int j=0;j<devices.count;++j) {
+            if (j!=i && row.name[0] && !wcscmp(row.name,devices.rows[j].name)) {
+                swprintf(name,100,L"%d. %ls",i+1,row.name);
+                break;
+            }
+        }
+        label(name,16,y+(offline ? 6 : 15),128,14,400,offline ? muted : fg);
+        if (offline) {
+            wchar_t stamp[32];
+            swprintf(stamp,32,L"Last seen %02d:%02d",row.time.wHour,row.time.wMinute);
+            label(stamp,16,y+24,128,11,400,muted);
+        }
+        wchar_t value[16];
+        swprintf(value,16,L"%ls%d%%",row.status==1 ? L"+ " : L"",row.last);
+        auto ink = offline ? muted : fg;
+        if (!offline && row.percent <= 15)
+            ink = light ? RGB(178,55,18) : RGB(255,154,113);
+        label(value,144,y+14,64,16,600,ink,DT_RIGHT);
+    }
     EndPaint(hwnd,&ps);
 }
 
-static void showPanel(HWND hwnd) {
-    POINT pt;
-    GetCursorPos(&pt);
+static POINT anchor;
+static void positionPanel(HWND hwnd) {
+    POINT pt = anchor;
     MONITORINFO mi{};
     mi.cbSize = sizeof(mi);
     GetMonitorInfoW(MonitorFromPoint(pt,MONITOR_DEFAULTTONEAREST),&mi);
     auto r = mi.rcWork;
     // Move to the destination monitor before measuring its DPI.
-    SetWindowPos(hwnd,nullptr,r.left,r.top,1,1,SWP_NOACTIVATE|SWP_NOZORDER);
+    if (!IsWindowVisible(hwnd)) SetWindowPos(hwnd,nullptr,r.left,r.top,1,1,SWP_NOACTIVATE|SWP_NOZORDER);
     int dpi = GetDpiForWindow(hwnd);
-    int width = MulDiv(224,dpi,96), height = MulDiv(52,dpi,96);
+    int width = MulDiv(224,dpi,96), height = MulDiv(52+44*std::max(0,devices.count-1),dpi,96);
     int x = std::max(r.left+8,std::min(pt.x-width/2,r.right-width-8));
     int y = pt.y-height-12;
     if (y < r.top) y = pt.y+12;
     SetWindowPos(hwnd,HWND_TOPMOST,x,std::min<LONG>(y,r.bottom-height-8),width,height,SWP_SHOWWINDOW);
+}
+
+static void showPanel(HWND hwnd) {
+    GetCursorPos(&anchor);
+    positionPanel(hwnd);
     SetForegroundWindow(hwnd);
     SetFocus(hwnd);
     refresh(hwnd);
@@ -171,23 +178,22 @@ static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
         return 0;
     case reading: {
         busy = false;
-        int value = static_cast<int>(w)-1;
-        current = {value,static_cast<int>(l)};
-        if (value >= 0) {
-            last = value;
-            GetLocalTime(&updated);
-        }
+        int previous = devices.count;
+        devices = pending;
+        if (previous != devices.count && IsWindowVisible(hwnd)) positionPanel(hwnd);
         InvalidateRect(hwnd,nullptr,FALSE);
         HICON old = tray.hIcon;
+        int value = devices.lowest();
         tray.hIcon = makeIcon(value);
-        if (value < 0 && last >= 0)
-            swprintf(tray.szTip,128,L"VoltTray | No response. Last reading %d%% at %02d:%02d",
-                last,updated.wHour,updated.wMinute);
-        else if (value < 0)
-            wcscpy_s(tray.szTip,128,L"VoltTray | No response. Wake mouse and refresh.");
-        else
-            swprintf(tray.szTip,128,L"VoltTray | LIGHTSPEED  %d%%%ls",value,
-                l == 1 ? L"  Charging" : l == 2 ? L"  Full" : L"");
+        wcscpy_s(tray.szTip,128,devices.count ? L"Ladd" : L"Ladd | No active device");
+        for (int i=0;i<devices.count;++i) {
+            auto& row=devices.rows[i];
+            wchar_t line[96];
+            swprintf(line,96,L"\n%.38ls  %d%%%ls",row.name[0] ? row.name : L"Device",
+                row.last,row.percent<0 ? L" (last seen)" : row.status==1 ? L" (charging)" : L"");
+            if (wcslen(tray.szTip)+wcslen(line)>=128) break;
+            wcscat_s(tray.szTip,128,line);
+        }
         if (!Shell_NotifyIconW(NIM_MODIFY,&tray)) Shell_NotifyIconW(NIM_ADD,&tray);
         if (old) DestroyIcon(old);
         return 0;
@@ -200,10 +206,10 @@ static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
             POINT p;
             GetCursorPos(&p);
             auto menu = CreatePopupMenu();
-            AppendMenuW(menu,MF_DISABLED,0,tray.szTip);
+            AppendMenuW(menu,MF_DISABLED,0,L"Ladd");
             AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
             AppendMenuW(menu,MF_STRING,1,L"Refresh");
-            AppendMenuW(menu,MF_STRING,2,L"Exit VoltTray");
+            AppendMenuW(menu,MF_STRING,2,L"Exit Ladd");
             SetForegroundWindow(hwnd);
             int action = TrackPopupMenu(menu,TPM_RETURNCMD | TPM_RIGHTBUTTON,
                 p.x,p.y,0,hwnd,nullptr);
@@ -224,17 +230,17 @@ static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
 }
 
 int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int) {
-    if (!CreateMutexW(nullptr,FALSE,L"Local\\VoltTray.SingleInstance") ||
+    if (!CreateMutexW(nullptr,FALSE,L"Local\\Ladd.SingleInstance") ||
         GetLastError() == ERROR_ALREADY_EXISTS) return 0;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     light = lightTaskbar();
     WNDCLASSW cls{};
     cls.hCursor = LoadCursorW(nullptr,MAKEINTRESOURCEW(32512));
     cls.hInstance = instance;
-    cls.lpszClassName = L"VoltTray";
+    cls.lpszClassName = L"Ladd";
     cls.lpfnWndProc = handle;
     if (!RegisterClassW(&cls)) return 1;
-    auto hwnd = CreateWindowExW(WS_EX_TOOLWINDOW,cls.lpszClassName,L"VoltTray",WS_POPUP,
+    auto hwnd = CreateWindowExW(WS_EX_TOOLWINDOW,cls.lpszClassName,L"Ladd",WS_POPUP,
         0,0,0,0,nullptr,nullptr,instance,nullptr);
     if (!hwnd) return 1;
     if (auto dwm = LoadLibraryW(L"dwmapi.dll")) {
