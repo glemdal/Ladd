@@ -26,9 +26,15 @@ Seeing a **?** instead? Give the mouse a wiggle and click the icon. Ladd also ch
 
 ## Side quest: Ladd Settings
 
-Curious which DPI you landed on three profiles ago? Build `LaddSettings.exe` from this repo and run it once. It shows X/Y DPI, configured polling rate, lift-off distance and profile mode. Close the window and it's done.
+Build `LaddSettings.exe` separately to edit the default DPI step on a Superlight 2 in onboard mode. The top line shows live readings. The fields below are saved profile values, so they can differ if you switched steps.
 
-This is a **read-only preview** for the Superlight 2, separate from the 1.0.1 tray download. It reads the first matching mouse on slot 1. It doesn't change your settings or run in the background.
+- Set both axes together (100 to 32000 DPI, steps of 50), lift-off distance, wireless rate (up to 8000 Hz) and USB rate (up to 1000 Hz).
+- **Reload** discards your edits. **Restore** loads these four fields from a matching backup for review. It leaves buttons, macros and the other DPI steps alone.
+- **Save** asks for confirmation, checks the active profile again and backs up the 255-byte sector in `backups` beside the executable. Keep that folder private. Leave the mouse connected until verification finishes. Reconnect and reload if live values lag behind.
+
+**Experimental.** Only format 7, slot 1 and matching X/Y settings are supported. Writes replace the whole sector. An interruption could leave an invalid profile. Restore requires a readable profile. Hardware reads and simulated writes have been tested. Physical writes have not. The 1.0.1 download is the tray app only.
+
+Protocol references: [OpenMouse profile notes](https://github.com/OpenMouse-Project/mouse-protocol/blob/main/docs/logitech-onboard-profiles.md) and [Solaar](https://github.com/pwr-Solaar/Solaar).
 
 ## Tested on my desk
 
@@ -54,7 +60,7 @@ Alternatively, with LLVM-MinGW on PATH:
 windres Ladd.rc -O coff -o Ladd.res.o
 clang++ Ladd.res.o -std=c++20 -Os -static -s -Wall main.cpp -mwindows -lhid -lsetupapi -lgdi32 -lshell32 -ladvapi32 -o Ladd.exe
 windres settings.rc -O coff -o settings.res.o
-clang++ settings.res.o -std=c++20 -Os -static -s -Wall settings.cpp -mwindows -lhid -lsetupapi -o LaddSettings.exe
+clang++ settings.res.o -std=c++20 -Os -static -s -Wall settings.cpp -lcomdlg32 -ldwmapi -ladvapi32 -mwindows -lhid -lsetupapi -o LaddSettings.exe
 ```
 
 Independent project. Distributed under the [MIT license](LICENSE).

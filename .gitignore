@@ -2,3 +2,4 @@ llvm-mingw-*/
 *.zip
 *.exe
 build/
+backups/
