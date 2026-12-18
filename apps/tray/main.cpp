@@ -173,6 +173,73 @@ static bool toggleStartup() {
                             cmd,DWORD((n+3)*sizeof(wchar_t)))==ERROR_SUCCESS;
 }
 
+static bool alertsEnabled=false;
+static constexpr wchar_t preferences[]=L"Software\\Ladd";
+
+static bool readAlerts(const wchar_t* key=preferences){
+    DWORD on=0, size=sizeof(on);
+    return RegGetValueW(HKEY_CURRENT_USER,key,L"BatteryAlert",RRF_RT_REG_DWORD,
+                        nullptr,&on,&size)==ERROR_SUCCESS && on==1;
+}
+
+static bool saveAlerts(bool enabled,const wchar_t* key=preferences){
+    DWORD value=enabled?1:0;
+    return RegSetKeyValueW(HKEY_CURRENT_USER,key,L"BatteryAlert",REG_DWORD,
+                           &value,sizeof(value))==ERROR_SUCCESS;
+}
+
+// Each row keeps its flag across reads, including temporary missed replies.
+template<class Notify>
+static void checkAlerts(Devices& list,bool enabled,Notify notify){
+    wchar_t text[256]{};
+    bool due[12]{};
+    int count=0;
+    for(int i=0;i<list.count;++i){
+        auto& row=list.rows[i];
+        if(!enabled || row.percent>15)row.warned=false;
+        if(!enabled || row.warned || row.percent<0 || row.percent>15 || row.status!=0)continue;
+        due[i]=true;
+        ++count;
+        if(count<=3){
+            wchar_t line[72]{};
+            swprintf(line,72,L"%ls%.42ls   %d%%",count==1?L"":L"\n",
+                     row.name[0]?row.name:L"Device",row.percent);
+            wcscat_s(text,256,line);
+        }
+    }
+    if(count>3)wcscat_s(text,256,L"\nOpen Ladd for all devices.");
+    if(count && notify(text)){
+        for(int i=0;i<list.count;++i)if(due[i])list.rows[i].warned=true;
+    }
+}
+
+static bool notifyLow(const wchar_t* text){
+    NOTIFYICONDATAW notice=tray;
+    notice.uFlags=NIF_INFO;
+    notice.dwInfoFlags=NIIF_INFO | NIIF_RESPECT_QUIET_TIME;
+    wcscpy_s(notice.szInfoTitle,64,L"Ladd  \u00b7  Low battery");
+    wcscpy_s(notice.szInfo,256,text);
+    return Shell_NotifyIconW(NIM_MODIFY,&notice)!=FALSE;
+}
+
+static INT_PTR CALLBACK aboutProc(HWND w,UINT msg,WPARAM wp,LPARAM){
+    if(msg==WM_INITDIALOG){
+        SendDlgItemMessageW(w,201,STM_SETICON,(WPARAM)LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(1)),0);
+        return TRUE;
+    }
+    if(msg!=WM_COMMAND)return FALSE;
+    switch(LOWORD(wp)){
+    case 202:
+        if((INT_PTR)ShellExecuteW(w,L"open",L"https://github.com/glemdal/Ladd",nullptr,nullptr,SW_SHOWNORMAL)<=32)
+            MessageBoxW(w,L"Visit github.com/glemdal/Ladd",L"Ladd",MB_OK);
+        return TRUE;
+    case IDOK: case IDCANCEL:
+        EndDialog(w,0);
+        return TRUE;
+    }
+    return FALSE;
+}
+
 static HMENU trayMenu(){
     auto menu=CreatePopupMenu();
     if(!menu)return nullptr;
@@ -184,7 +251,10 @@ static HMENU trayMenu(){
     if(meter)AppendMenuW(menu,MF_STRING,5,ladd::meter.title);
     if(settings || meter)AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
     AppendMenuW(menu,MF_STRING,1,L"Refresh");
+    AppendMenuW(menu,MF_STRING | (alertsEnabled?MF_CHECKED:0),6,L"Battery alert at 15%");
     AppendMenuW(menu,MF_STRING | (startupEnabled()?MF_CHECKED:0),3,L"Start with Windows");
+    AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
+    AppendMenuW(menu,MF_STRING,7,L"About Ladd");
     AppendMenuW(menu,MF_STRING,2,L"Exit Ladd");
     return menu;
 }
@@ -244,11 +314,12 @@ static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
         }
         if (!Shell_NotifyIconW(NIM_MODIFY,&tray)) Shell_NotifyIconW(NIM_ADD,&tray);
         if (old) DestroyIcon(old);
+        checkAlerts(devices,alertsEnabled,notifyLow);
         if (rescan) { rescan=false; refresh(hwnd); }
         return 0;
     }
     case iconMessage:
-        if (l == WM_LBUTTONUP) showPanel(hwnd);
+        if (l == WM_LBUTTONUP || l == NIN_BALLOONUSERCLICK) showPanel(hwnd);
         if (l == WM_RBUTTONUP) {
             ShowWindow(hwnd,SW_HIDE);
             menuOpen = true;
@@ -271,6 +342,15 @@ static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
             if (action == 1) refresh(hwnd);
             if (action == 3 && !toggleStartup())
                 MessageBoxW(hwnd,L"Unable to change startup settings.",L"Ladd",MB_ICONWARNING);
+            if (action == 6) {
+                if(saveAlerts(!alertsEnabled)){
+                    alertsEnabled=!alertsEnabled;
+                    if(busy)rescan=true;
+                    else refresh(hwnd);
+                }else MessageBoxW(hwnd,L"Unable to save the alert preference.",L"Ladd",MB_ICONWARNING);
+            }
+            if (action == 7)
+                DialogBoxW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(200),hwnd,aboutProc);
             if (action == 2) DestroyWindow(hwnd);
         }
         return 0;
@@ -288,6 +368,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int) {
         GetLastError() == ERROR_ALREADY_EXISTS) return 0;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     light = lightTaskbar();
+    alertsEnabled=readAlerts();
     WNDCLASSW cls{};
     cls.hCursor = LoadCursorW(nullptr,MAKEINTRESOURCEW(32512));
     cls.hInstance = instance;

@@ -28,7 +28,9 @@ Extract the ZIP before running. Keep Settings and Meter together for **Test poll
 2. Look beside the clock. If the number's hiding behind the little arrow, drag it out.
 3. Left-click for a fresh reading. Right-click for **Start with Windows**, **Refresh** or **Exit Ladd**.
 
-**Coming in 1.1.1** | Put `LaddSettings.exe` or `LaddMeter.exe` next to `Ladd.exe` and right-click the battery number. You'll see a shortcut for each app in that folder. Nothing else starts until you click. The downloads above are still 1.1.0.
+**Coming in 1.1.1** | Put `LaddSettings.exe` or `LaddMeter.exe` next to `Ladd.exe` and right-click the battery number. You'll see a shortcut for each app in that folder. Nothing else starts until you click. Right-click for **About Ladd** to check the version, license and GitHub link. The downloads above are still 1.1.0.
+
+**Battery alert at 15%** is off by default. Turn it on in the same menu and Windows will get one notification per device when a reading hits 15% or lower. Charging or sleeping devices stay quiet. A reading above 15% resets the alert. Your choice survives restarts. Windows notification settings can silence the message.
 
 Startup is off by default. If you turn it on, turn it off again before moving or deleting the file.
 
@@ -54,7 +56,7 @@ Protocol references: [OpenMouse profile notes](https://github.com/OpenMouse-Proj
 
 ## Ladd Meter
 
-The mouse kept saying 1000 Hz. So I counted. (•ᴗ•)
+The mouse kept saying 1000 Hz. So I counted. (???)
 
 ![Ladd Meter showing 7482 Windows motion reports in four seconds, averaging 1870.50 Hz](docs/images/meter.png)
 
@@ -91,6 +93,8 @@ None of the apps need a network connection.
 | [docs/images](docs/images) | The previews on this page. |
 
 ## Build on Windows
+
+[Windows builds and tests](https://github.com/glemdal/Ladd/actions/workflows/windows.yml) run on every push and pull request. Successful runs keep all three apps and the license in a downloadable artifact for 14 days.
 
 Use CMake 3.20+ with a C++20 compiler and a Windows resource compiler.
 

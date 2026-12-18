@@ -7,6 +7,7 @@ struct Battery {
     SYSTEMTIME time{};
     int percent = -1;
     int status = -1;
+    bool warned = false;
 };
 
 struct Devices {
