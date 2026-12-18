@@ -4,7 +4,7 @@ I just wanted to know if my mouse would make it through one more game.
 
 Ladd puts the battery percentage next to the Windows clock. One little number, no G HUB required.
 
-![Ladd preview showing the tray number, wireless panel and USB charging panel](preview.png)
+![Ladd preview showing the tray number, wireless panel and USB charging panel](docs/images/preview.png)
 
 *Example readings rendered by Ladd. Both connection modes follow the Windows taskbar theme.*
 
@@ -28,6 +28,8 @@ Extract the ZIP before running. Keep Settings and Meter together for **Test poll
 2. Look beside the clock. If the number's hiding behind the little arrow, drag it out.
 3. Left-click for a fresh reading. Right-click for **Start with Windows**, **Refresh** or **Exit Ladd**.
 
+**Coming in 1.1.1** | Put `LaddSettings.exe` or `LaddMeter.exe` next to `Ladd.exe` and right-click the battery number. You'll see a shortcut for each app in that folder. Nothing else starts until you click. The downloads above are still 1.1.0.
+
 Startup is off by default. If you turn it on, turn it off again before moving or deleting the file.
 
 ## What the number means
@@ -38,7 +40,7 @@ Seeing a **?** instead? Give the mouse a wiggle and click the icon. Ladd also ch
 
 ## Ladd Settings
 
-![Ladd Settings showing the DPI, wireless and USB rates, lift-off distance and Test polling rate button](settings.png)
+![Ladd Settings showing the DPI, wireless and USB rates, lift-off distance and Test polling rate button](docs/images/settings.png)
 
 Open `LaddSettings.exe` to edit the default DPI step on a Superlight 2 in onboard mode. The top line shows what the mouse reports over HID++. That Hz value can be misleading. The fields below are saved profile values, so they can differ if you switched steps.
 
@@ -54,7 +56,7 @@ Protocol references: [OpenMouse profile notes](https://github.com/OpenMouse-Proj
 
 The mouse kept saying 1000 Hz. So I counted. (•ᴗ•)
 
-![Ladd Meter showing 7482 Windows motion reports in four seconds, averaging 1870.50 Hz](meter.png)
+![Ladd Meter showing 7482 Windows motion reports in four seconds, averaging 1870.50 Hz](docs/images/meter.png)
 
 *Example result rendered with the total from the 2000 Hz test below.*
 
@@ -78,28 +80,27 @@ The tray supports up to 12 rows across compatible HID++ receivers. I've tested m
 
 None of the apps need a network connection.
 
-## Build
+## A quick tour
 
-With a Windows C++20 toolchain and CMake installed:
+| Folder | What's inside |
+| --- | --- |
+| [apps](apps) | Tray, Settings and Meter each have their own folder. |
+| [shared](shared) | HID++ communication and shortcuts between apps. |
+| [tests](tests) | Profile, dialog, meter and tray menu checks. |
+| [assets](assets) | The little lightning bolt. |
+| [docs/images](docs/images) | The previews on this page. |
+
+## Build on Windows
+
+Use CMake 3.20+ with a C++20 compiler and a Windows resource compiler.
 
 ```powershell
-cmake -S . -B build
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+cmake --install build --config Release --prefix build/package
 ```
 
-Alternatively, with LLVM-MinGW on PATH:
-
-```powershell
-windres Ladd.rc -O coff -o Ladd.res.o
-clang++ Ladd.res.o -std=c++20 -Os -static -s -Wall main.cpp -mwindows -lhid -lsetupapi -lgdi32 -lshell32 -ladvapi32 -o Ladd.exe
-windres settings.rc -O coff -o settings.res.o
-clang++ settings.res.o -std=c++20 -Os -static -s -Wall settings.cpp -lcomdlg32 -ldwmapi -ladvapi32 -mwindows -lhid -lsetupapi -o LaddSettings.exe
-windres meter.rc -O coff -o meter.res.o
-clang++ meter.res.o -std=c++20 -Os -static -s -Wall meter.cpp -mwindows -luser32 -lgdi32 -o LaddMeter.exe
-```
-
-## Quick checks
-
-Build with CMake and run `ctest --test-dir build -C Release --output-on-failure`. These tests use synthetic profiles and a hidden dialog. They never write to hardware.
+All three programs land in `build/package`. For just the battery app, build with `--target Ladd` and skip the install step.
 
 Independent project. Distributed under the [MIT license](LICENSE).

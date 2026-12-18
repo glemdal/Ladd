@@ -177,6 +177,8 @@ static int measure(){
 }
 #ifndef LADD_EMBED_METER
 int WINAPI WinMain(HINSTANCE,HINSTANCE,LPSTR,int){
+    auto mutex=CreateMutexW(nullptr,FALSE,L"Local\\LaddMeter.SingleInstance");
+    if(!mutex || GetLastError()==ERROR_ALREADY_EXISTS)return 0;
     SetProcessDPIAware();
     return measure()?0:1;
 }

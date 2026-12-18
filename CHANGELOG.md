@@ -1,5 +1,10 @@
 # Release notes
 
+## Unreleased / 1.1.1
+
+- Right-click the battery number to open Ladd Settings or Ladd Meter. The shortcuts appear only for apps next to Ladd.exe. Just the battery app? Your menu stays the same.
+- The three apps now have their own source folders and share a tiny launcher.
+
 ## [1.1.0](https://github.com/glemdal/Ladd/releases/tag/v1.1.0) / Settings & Meter
 
 - Pick a single EXE or grab all three in the ZIP. Battery-only folks can stick with Ladd.exe.

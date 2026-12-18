@@ -2,6 +2,7 @@
 #define NOMINMAX
 #include <algorithm>
 #include "battery.h"
+#include "tools.h"
 #include <shellapi.h>
 #include <dbt.h>
 #include <cstdio>
@@ -172,6 +173,22 @@ static bool toggleStartup() {
                             cmd,DWORD((n+3)*sizeof(wchar_t)))==ERROR_SUCCESS;
 }
 
+static HMENU trayMenu(){
+    auto menu=CreatePopupMenu();
+    if(!menu)return nullptr;
+    AppendMenuW(menu,MF_DISABLED,0,L"Ladd");
+    AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
+    bool settings=ladd::available(ladd::settings);
+    bool meter=ladd::available(ladd::meter);
+    if(settings)AppendMenuW(menu,MF_STRING,4,ladd::settings.title);
+    if(meter)AppendMenuW(menu,MF_STRING,5,ladd::meter.title);
+    if(settings || meter)AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
+    AppendMenuW(menu,MF_STRING,1,L"Refresh");
+    AppendMenuW(menu,MF_STRING | (startupEnabled()?MF_CHECKED:0),3,L"Start with Windows");
+    AppendMenuW(menu,MF_STRING,2,L"Exit Ladd");
+    return menu;
+}
+
 static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
     if (msg == restartMessage && restartMessage) {
         Shell_NotifyIconW(NIM_ADD,&tray);
@@ -237,18 +254,20 @@ static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
             menuOpen = true;
             POINT p;
             GetCursorPos(&p);
-            auto menu = CreatePopupMenu();
-            AppendMenuW(menu,MF_DISABLED,0,L"Ladd");
-            AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
-            AppendMenuW(menu,MF_STRING,1,L"Refresh");
-            AppendMenuW(menu,MF_STRING | (startupEnabled()?MF_CHECKED:0),3,L"Start with Windows");
-            AppendMenuW(menu,MF_STRING,2,L"Exit Ladd");
+            auto menu = trayMenu();
+            if(!menu){menuOpen=false;return 0;}
             SetForegroundWindow(hwnd);
             int action = TrackPopupMenu(menu,TPM_RETURNCMD | TPM_RIGHTBUTTON,
                 p.x,p.y,0,hwnd,nullptr);
             DestroyMenu(menu);
             menuOpen = false;
             PostMessageW(hwnd,WM_NULL,0,0);
+            if (action == 4 || action == 5) {
+                const auto& tool = action==4 ? ladd::settings : ladd::meter;
+                if(!ladd::launch(tool))
+                    MessageBoxW(hwnd,L"Couldn't open the app. Check that the EXE is still beside Ladd.exe.",
+                                tool.title,MB_ICONWARNING);
+            }
             if (action == 1) refresh(hwnd);
             if (action == 3 && !toggleStartup())
                 MessageBoxW(hwnd,L"Unable to change startup settings.",L"Ladd",MB_ICONWARNING);

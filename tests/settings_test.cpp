@@ -1,4 +1,4 @@
-#include "settings.cpp"
+#include "../apps/settings/settings.cpp"
 #include <cassert>
 int main(){
     Sector s{};
@@ -8,7 +8,7 @@ int main(){
     assert(h);
     wchar_t caption[32]{};
     GetDlgItemTextW(h,112,caption,32);
-    assert(!wcscmp(caption,L"Test polling rate") && !meterProcess);
+    assert(!wcscmp(caption,L"Test polling rate"));
     base.bytes=s;
     base.id=1;
     showValues(h,s);

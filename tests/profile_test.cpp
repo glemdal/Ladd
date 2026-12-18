@@ -1,4 +1,4 @@
-#include "profile.h"
+#include "../apps/settings/profile.h"
 #include <cassert>
 
 struct Mock {

@@ -1,5 +1,5 @@
 #define LADD_EMBED_METER
-#include "meter.cpp"
+#include "../apps/meter/meter.cpp"
 #include <cassert>
 int main(){
  Meter m;
