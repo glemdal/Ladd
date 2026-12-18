@@ -40,3 +40,43 @@ jobs:
           path: build/package/
           if-no-files-found: error
           retention-days: 14
+
+  publish:
+    needs: windows
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'glemdal/Ladd' && github.event.head_commit.message == 'Ladd 1.2.0 - One last manual swap :)'
+    runs-on: windows-2022
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Publish the tested 1.2.0 build
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: glemdal/Ladd
+        run: |
+          gh run download $env:GITHUB_RUN_ID -n Ladd-win-x64 -D kit
+          if ($LASTEXITCODE) { exit 1 }
+          Set-Location kit
+          $apps = @('Ladd.exe','LaddSettings.exe','LaddMeter.exe')
+          $zip = 'Ladd-1.2.0-win-x64.zip'
+          Compress-Archive -LiteralPath ($apps + 'LICENSE') -DestinationPath $zip
+          Expand-Archive $zip check
+          foreach ($file in ($apps + 'LICENSE')) {
+            if ((Get-FileHash $file).Hash -ne (Get-FileHash "check/$file").Hash) { throw $file }
+          }
+          @'
+          One last manual swap :)
+
+          **Upgrading from 1.1.1 or earlier?** Exit Ladd and close Settings and Meter. Replace the EXEs you use, keep your backups folder and start Ladd.exe again.
+
+          Next time, right-click the battery number and pick **About Ladd → Check for updates**. Review the file list, close Settings and Meter, then choose **Yes** to install.
+
+          Ladd only checks GitHub when you ask. It verifies each download against the SHA-256 digest on GitHub, updates just the apps in your folder and restarts the tray. Windows PowerShell exits when the job is done.
+
+          Grab **Ladd.exe** for the battery number alone or unpack the **Windows x64 ZIP** for all three apps. Portable and unsigned. Keep your backups folder when updating.
+
+          Settings is still experimental and made for the Superlight 2. It checks a local backup before writing. Leave the mouse connected until it finishes.
+          '@ | Set-Content notes.md
+          gh release create v1.2.0 @apps $zip --target $env:GITHUB_SHA --title 'Ladd 1.2.0 - One last manual swap :)' --notes-file notes.md --latest
+          if ($LASTEXITCODE) { exit 1 }

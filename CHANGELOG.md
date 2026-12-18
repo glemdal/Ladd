@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased / 1.2.0
+## [1.2.0](https://github.com/glemdal/Ladd/releases/tag/v1.2.0) / One last manual swap :)
 
 - Check for updates from About Ladd. One click to look, one more to install. If you only use the tray app, that's all you get.
 

@@ -10,15 +10,15 @@ Ladd puts the battery percentage next to the Windows clock. One little number, n
 
 ## Downloads
 
-**[Download the full kit for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.1.1/Ladd-1.1.1-win-x64.zip)** | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.1.1)
+**[Download the full kit for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.2.0/Ladd-1.2.0-win-x64.zip)** | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.2.0)
 
 Just here for the battery number? Grab the first file and you're done.
 
 | Download | What it does |
 | --- | --- |
-| [Ladd.exe](https://github.com/glemdal/Ladd/releases/download/v1.1.1/Ladd.exe) | Shows battery percentage in the tray. |
-| [LaddSettings.exe](https://github.com/glemdal/Ladd/releases/download/v1.1.1/LaddSettings.exe) | Edits a Superlight 2 onboard profile. Experimental. |
-| [LaddMeter.exe](https://github.com/glemdal/Ladd/releases/download/v1.1.1/LaddMeter.exe) | Counts movement reports for four seconds. |
+| [Ladd.exe](https://github.com/glemdal/Ladd/releases/download/v1.2.0/Ladd.exe) | Shows battery percentage in the tray. |
+| [LaddSettings.exe](https://github.com/glemdal/Ladd/releases/download/v1.2.0/LaddSettings.exe) | Edits a Superlight 2 onboard profile. Experimental. |
+| [LaddMeter.exe](https://github.com/glemdal/Ladd/releases/download/v1.2.0/LaddMeter.exe) | Counts movement reports for four seconds. |
 
 Extract the ZIP before running. Keep Settings and Meter together for **Test polling rate**. Only the tray app has an optional startup setting. All three builds are portable and unsigned.
 
@@ -32,19 +32,23 @@ Put `LaddSettings.exe` or `LaddMeter.exe` next to `Ladd.exe` and right-click the
 
 | Right-click menu | About Ladd |
 | :---: | :---: |
-| ![Ladd tray menu with both tools, battery alert and startup enabled](docs/images/menu.png) | ![About Ladd showing version 1.1.1 and the GitHub button](docs/images/about.png) |
+| ![Ladd tray menu with both tools, battery alert and startup enabled](docs/images/menu.png) | ![About Ladd showing version 1.2.0 and the Check for updates button](docs/images/about.png) |
 
 **Battery alert at 15%** is off by default. Turn it on in the same menu and Windows will get one notification per device when a reading hits 15% or lower. Charging or sleeping devices stay quiet. A reading above 15% resets the alert. Your choice survives restarts. Windows notification settings can silence the message.
 
 Startup is off by default. If you turn it on, turn it off again before moving or deleting the file.
 
-### Checking for updates (coming in 1.2.0)
+## Check for updates
 
-Right-click the battery number and pick **About Ladd → Check for updates**. Ladd only checks GitHub when you ask. Windows PowerShell runs for that check and exits when it's done. No extra app to install.
+**Coming from 1.1.1 or earlier?** One last manual swap :) Exit Ladd, close Settings and Meter, then replace the EXEs you use with the 1.2.0 downloads above. Keep your `backups` folder and start `Ladd.exe` again.
 
-Found a new release? Close Settings and Meter, then choose **Yes**. Ladd checks the downloads against GitHub's SHA-256 digests, replaces only the Ladd apps already in this folder and restarts the tray. Your backups stay put. The files are unsigned, so you’re trusting this repo and GitHub. Keep Ladd in a folder you can write to.
+1. Right-click the battery number and choose **About Ladd → Check for updates**.
+2. Ladd checks the latest stable release on GitHub. If you're up to date, you're done.
+3. If there's a newer version, review the file list, close Settings and Meter, then choose **Yes** to download and install. Choose **No** to skip it.
 
-The 1.1.1 download above predates the button.
+Ladd checks each download against the SHA-256 digest on GitHub, replaces only the Ladd apps already in that folder and restarts the tray. Your preferences and backups stay put. Keep the apps in a folder you can write to. The files are unsigned, so you're trusting this repo and GitHub.
+
+Windows PowerShell runs only when you ask for an update check. Nothing polls GitHub in the background.
 
 ## What the number means
 
