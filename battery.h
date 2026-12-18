@@ -116,8 +116,14 @@ static Devices readDevices(const Devices& old) {
                 wcscpy_s(row.path,512,info->DevicePath);
                 row.percent=row.status=-1;
                 BYTE r[20]{};
-                if (query(device,slot,0,0,r,0x10,4) && r[4] &&
-                    query(device,slot,r[4],0x10,r) && r[4]<=100) {
+                const int attempts = (slot==1 || row.last>=0) ? 2 : 1;
+                for (int attempt=0;attempt<attempts;++attempt) {
+                    if (attempt) Sleep(100);
+                    if (query(device,slot,0,0,r,0x10,4) && r[4] &&
+                        query(device,slot,r[4],0x10,r) && r[4]<=100) break;
+                    r[4]=255;
+                }
+                if (r[4]<=100) {
                     row.percent=row.last=r[4];
                     row.status=r[6];
                     GetLocalTime(&row.time);

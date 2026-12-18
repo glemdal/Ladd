@@ -73,12 +73,7 @@ static void refresh(HWND hwnd) {
     }, hwnd, WT_EXECUTEDEFAULT);
 }
 
-static void paintPanel(HWND hwnd) {
-    PAINTSTRUCT ps;
-    auto dc = BeginPaint(hwnd,&ps);
-    RECT client;
-    GetClientRect(hwnd,&client);
-    int dpi = GetDpiForWindow(hwnd);
+static void drawPanel(HDC dc, RECT client, int dpi) {
     auto px = [dpi](int n){ return MulDiv(n,dpi,96); };
     auto fg = light ? RGB(22,25,30) : RGB(248,249,250);
     auto muted = light ? RGB(89,96,105) : RGB(173,180,190);
@@ -128,7 +123,7 @@ static void paintPanel(HWND hwnd) {
             ink = light ? RGB(178,55,18) : RGB(255,154,113);
         label(value,144,y+14,64,16,600,ink,DT_RIGHT);
     }
-    EndPaint(hwnd,&ps);
+
 }
 
 static POINT anchor;
@@ -157,15 +152,41 @@ static void showPanel(HWND hwnd) {
     InvalidateRect(hwnd,nullptr,FALSE);
 }
 
+static constexpr wchar_t runKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+
+static bool startupEnabled() {
+    wchar_t cmd[512]{};
+    DWORD size = sizeof(cmd);
+    return RegGetValueW(HKEY_CURRENT_USER,runKey,L"Ladd",RRF_RT_REG_SZ,
+                        nullptr,cmd,&size)==ERROR_SUCCESS;
+}
+
+static bool toggleStartup() {
+    if (startupEnabled())
+        return RegDeleteKeyValueW(HKEY_CURRENT_USER,runKey,L"Ladd")==ERROR_SUCCESS;
+    wchar_t path[MAX_PATH]{}, cmd[MAX_PATH+4]{};
+    DWORD n = GetModuleFileNameW(nullptr,path,MAX_PATH);
+    if (!n || n>=MAX_PATH) return false;
+    swprintf(cmd,MAX_PATH+4,L"\"%ls\"",path);
+    return RegSetKeyValueW(HKEY_CURRENT_USER,runKey,L"Ladd",REG_SZ,
+                            cmd,DWORD((n+3)*sizeof(wchar_t)))==ERROR_SUCCESS;
+}
+
 static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
     if (msg == restartMessage && restartMessage) {
         Shell_NotifyIconW(NIM_ADD,&tray);
         return 0;
     }
     switch (msg) {
-    case WM_PAINT:
-        paintPanel(hwnd);
+    case WM_PAINT: {
+        PAINTSTRUCT ps;
+        auto dc = BeginPaint(hwnd,&ps);
+        RECT client;
+        GetClientRect(hwnd,&client);
+        drawPanel(dc,client,GetDpiForWindow(hwnd));
+        EndPaint(hwnd,&ps);
         return 0;
+    }
     case WM_ACTIVATE:
         if (LOWORD(w)==WA_INACTIVE && !menuOpen) ShowWindow(hwnd,SW_HIDE);
         return 0;
@@ -220,6 +241,7 @@ static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
             AppendMenuW(menu,MF_DISABLED,0,L"Ladd");
             AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
             AppendMenuW(menu,MF_STRING,1,L"Refresh");
+            AppendMenuW(menu,MF_STRING | (startupEnabled()?MF_CHECKED:0),3,L"Start with Windows");
             AppendMenuW(menu,MF_STRING,2,L"Exit Ladd");
             SetForegroundWindow(hwnd);
             int action = TrackPopupMenu(menu,TPM_RETURNCMD | TPM_RIGHTBUTTON,
@@ -228,6 +250,8 @@ static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
             menuOpen = false;
             PostMessageW(hwnd,WM_NULL,0,0);
             if (action == 1) refresh(hwnd);
+            if (action == 3 && !toggleStartup())
+                MessageBoxW(hwnd,L"Unable to change startup settings.",L"Ladd",MB_ICONWARNING);
             if (action == 2) DestroyWindow(hwnd);
         }
         return 0;
