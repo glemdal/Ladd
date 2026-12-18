@@ -1,17 +1,17 @@
-# VoltTray
+# Ladd
 
-A small Windows 11 tray utility for checking mouse battery percentage without Logitech G HUB.
+A small Windows 11 tray utility for checking battery levels on Logitech receivers without Logitech G HUB.
 
-**Early preview - 0.2.0**  
-Tested wirelessly with a PRO X SUPERLIGHT 2 and a LIGHTSPEED receiver (046D:C54D). Currently reads the first paired device on one supported receiver. Direct USB charging and other models remain untested.
+**Early preview - 0.3.0**  
+Tested wirelessly with a PRO X SUPERLIGHT 2 and a LIGHTSPEED receiver (046D:C54D). Ladd checks up to six paired addresses per compatible Logitech HID++ receiver and displays up to 12 devices reporting Unified Battery percentages. Multi-device layouts have been tested with simulated readings. Additional hardware, direct USB charging and Bluetooth are unverified.
 
 ## Use
 
-Run VoltTray.exe and look for the number beside the clock or in the hidden icons menu. Hover for details. Left-click to open the battery panel and refresh. Press Escape or click outside to dismiss it. Right-click for **Refresh** or **Exit VoltTray**.
+Run Ladd.exe and look for the number beside the clock or in the hidden icons menu. Hover for details. Left-click to open the battery panel and refresh. Press Escape or click outside to dismiss it. Right-click for **Refresh** or **Exit Ladd**.
 
-VoltTray checks once per minute. A question mark means no current reading. Wake the mouse and click Refresh. The tooltip keeps the last successful reading and its local time until exit.
+The tray number shows the lowest current percentage. Click for one row per device. A plus sign indicates charging. If a device stops responding while its receiver remains connected, its last reading appears dimmed with a timestamp and is excluded from the minimum. A question mark means no current reading. Wake the device and refresh. Ladd checks every minute.
 
-The app only queries HID++ feature discovery and Unified Battery status. No DPI changes, network requests, installer or automatic startup.
+The app only queries HID++ feature discovery, device names and Unified Battery status. No DPI changes, network requests, installer or automatic startup.
 
 ## Build
 
@@ -25,11 +25,11 @@ cmake --build build --config Release
 Alternatively, with LLVM-MinGW on PATH:
 
 ```powershell
-clang++ -std=c++20 -Os -static -s -Wall main.cpp -mwindows -lhid -lsetupapi -lgdi32 -lshell32 -o VoltTray.exe
+clang++ -std=c++20 -Os -static -s -Wall main.cpp -mwindows -lhid -lsetupapi -lgdi32 -lshell32 -o Ladd.exe
 ```
 
 ## Next steps
 
-Test charging and sleep recovery, then add a combined device panel and optional individual icons.
+Verify simultaneous hardware readings, charging and sleep recovery. Add optional individual icons.
 
 Independent project. Distributed under the [MIT license](LICENSE).
