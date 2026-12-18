@@ -1,0 +1,1 @@
+inline constexpr wchar_t script[] = LR"PS(@UPDATE_SCRIPT@)PS";

@@ -18,7 +18,7 @@ int main(int argc,char** argv){
     assert(GetMenuState(menu,6,MF_BYCOMMAND)&MF_CHECKED);
     DestroyMenu(menu);
     HWND about=CreateDialogW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(200),nullptr,aboutProc);
-    assert(about && GetDlgItem(about,202) && GetDlgItem(about,IDOK));
+    assert(about && GetDlgItem(about,202) && GetDlgItem(about,204) && GetDlgItem(about,IDOK));
     DestroyWindow(about);
     Devices d;
     d.count=1;

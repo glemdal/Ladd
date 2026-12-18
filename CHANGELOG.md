@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased / 1.2.0
+
+- Check for updates from About Ladd. One click to look, one more to install. If you only use the tray app, that's all you get.
+
 ## [1.1.1](https://github.com/glemdal/Ladd/releases/tag/v1.1.1) / One more game :)
 
 - A little heads-up at 15% if you want one. Right-click the tray number to turn it on.

@@ -6,6 +6,7 @@
 #include <shellapi.h>
 #include <dbt.h>
 #include <cstdio>
+#include "update.h"
 
 static NOTIFYICONDATAW tray{};
 static UINT restartMessage;
@@ -227,13 +228,20 @@ static INT_PTR CALLBACK aboutProc(HWND w,UINT msg,WPARAM wp,LPARAM){
         SendDlgItemMessageW(w,201,STM_SETICON,(WPARAM)LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(1)),0);
         return TRUE;
     }
+    if(msg==WM_TIMER && wp==10){update::poll(w);return TRUE;}
+    if(msg==WM_CLOSE && update::worker)return TRUE;
     if(msg!=WM_COMMAND)return FALSE;
     switch(LOWORD(wp)){
+    case 204:
+        if(!update::worker && !update::start(w))
+            MessageBoxW(w,L"Windows PowerShell couldn't start.",L"Ladd",MB_ICONWARNING);
+        return TRUE;
     case 202:
         if((INT_PTR)ShellExecuteW(w,L"open",L"https://github.com/glemdal/Ladd",nullptr,nullptr,SW_SHOWNORMAL)<=32)
             MessageBoxW(w,L"Visit github.com/glemdal/Ladd",L"Ladd",MB_OK);
         return TRUE;
     case IDOK: case IDCANCEL:
+        if(update::worker)return TRUE;
         EndDialog(w,0);
         return TRUE;
     }
@@ -319,6 +327,7 @@ static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
         return 0;
     }
     case iconMessage:
+        if(!IsWindowEnabled(hwnd))return 0;
         if (l == WM_LBUTTONUP || l == NIN_BALLOONUSERCLICK) showPanel(hwnd);
         if (l == WM_RBUTTONUP) {
             ShowWindow(hwnd,SW_HIDE);
@@ -349,8 +358,8 @@ static LRESULT CALLBACK handle(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
                     else refresh(hwnd);
                 }else MessageBoxW(hwnd,L"Unable to save the alert preference.",L"Ladd",MB_ICONWARNING);
             }
-            if (action == 7)
-                DialogBoxW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(200),hwnd,aboutProc);
+            if (action == 7 && DialogBoxW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(200),hwnd,aboutProc)==1)
+                DestroyWindow(hwnd);
             if (action == 2) DestroyWindow(hwnd);
         }
         return 0;

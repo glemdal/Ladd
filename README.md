@@ -38,6 +38,14 @@ Put `LaddSettings.exe` or `LaddMeter.exe` next to `Ladd.exe` and right-click the
 
 Startup is off by default. If you turn it on, turn it off again before moving or deleting the file.
 
+### Checking for updates (coming in 1.2.0)
+
+Right-click the battery number and pick **About Ladd → Check for updates**. Ladd only checks GitHub when you ask. Windows PowerShell runs for that check and exits when it's done. No extra app to install.
+
+Found a new release? Close Settings and Meter, then choose **Yes**. Ladd checks the downloads against GitHub's SHA-256 digests, replaces only the Ladd apps already in this folder and restarts the tray. Your backups stay put. The files are unsigned, so you’re trusting this repo and GitHub. Keep Ladd in a folder you can write to.
+
+The 1.1.1 download above predates the button.
+
 ## What the number means
 
 The number shows the lowest battery level among devices that are awake. Click to see each device and who's charging. A dimmed row with a time is the last reading before a device went quiet. It doesn't count toward the tray number.

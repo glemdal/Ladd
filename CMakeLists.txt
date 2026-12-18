@@ -1,9 +1,13 @@
 cmake_minimum_required(VERSION 3.20)
-project(Ladd VERSION 1.1.1 LANGUAGES CXX RC)
+project(Ladd VERSION 1.2.0 LANGUAGES CXX RC)
+
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS apps/tray/update.ps1)
+file(READ apps/tray/update.ps1 UPDATE_SCRIPT)
+configure_file(apps/tray/update_script.h.in update_script.h @ONLY)
 
 function(ladd_target target)
     target_compile_features(${target} PRIVATE cxx_std_20)
-    target_include_directories(${target} PRIVATE shared assets)
+    target_include_directories(${target} PRIVATE shared assets "${CMAKE_CURRENT_BINARY_DIR}")
     if(MINGW)
         target_compile_options(${target} PRIVATE "$<$<AND:$<CONFIG:Release>,$<COMPILE_LANGUAGE:CXX>>:-Os>")
         target_link_options(${target} PRIVATE -static "$<$<CONFIG:Release>:-s>")
@@ -39,6 +43,11 @@ if(BUILD_TESTING)
             add_test(NAME ${target} COMMAND ${target})
         endif()
     endforeach()
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS tests/update_test.ps1)
+    file(READ tests/update_test.ps1 UPDATE_TEST)
+    string(REGEX REPLACE "Invoke-LaddUpdate[\r\n]*$" "" UPDATE_FUNCTIONS "${UPDATE_SCRIPT}")
+    add_test(NAME update_test COMMAND powershell.exe -NoProfile -NonInteractive
+        -Command "${UPDATE_FUNCTIONS}\n${UPDATE_TEST}")
     add_test(NAME menu_test COMMAND ${CMAKE_COMMAND}
         "-DPROBE=$<TARGET_FILE:menu_test>" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/menu.cmake")
 endif()
