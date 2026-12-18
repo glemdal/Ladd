@@ -57,6 +57,11 @@ static bool query(HANDLE device, BYTE slot, BYTE feature, BYTE function, BYTE *r
     }
 }
 
+// The wired Superlight 2 echoes every slot number. It is one endpoint.
+static bool wiredSuperlight(const wchar_t* path) {
+    return wcsstr(path,L"vid_046d&pid_c09b") != nullptr;
+}
+
 static void readName(HANDLE device, BYTE slot, Battery& row) {
     BYTE r[20]{};
     if (!query(device,slot,0,0,r,0,5) || !r[4]) return;
@@ -70,7 +75,7 @@ static void readName(HANDLE device, BYTE slot, Battery& row) {
         memcpy(name+pos,r+4,length-pos<16 ? length-pos : 16);
     }
     MultiByteToWideChar(CP_UTF8,0,name,-1,row.name,80);
-    if ((!wcscmp(row.name,L"PRO X 2") && wcsstr(row.path,L"pid_c54d")) ||
+    if ((!wcscmp(row.name,L"PRO X 2") && (wiredSuperlight(row.path) || wcsstr(row.path,L"pid_c54d"))) ||
         !wcscmp(row.name,L"PRO X SUPERLIGHT 2"))
         wcscpy_s(row.name,80,L"Superlight 2");
 }
@@ -101,7 +106,8 @@ static Devices readDevices(const Devices& old) {
         }
         if (caps.InputReportByteLength==20 && caps.OutputReportByteLength==20 &&
             caps.UsagePage==0xff00 && caps.Usage==2 && wcslen(info->DevicePath)<512) {
-            for (BYTE slot=1;slot<=6 && result.count<12;++slot) {
+            const int slots = wiredSuperlight(info->DevicePath) ? 1 : 6;
+            for (BYTE slot=1;slot<=slots && result.count<12;++slot) {
                 Battery row;
                 for (int j=0;j<old.count;++j)
                     if (old.rows[j].slot==slot && !wcscmp(old.rows[j].path,info->DevicePath))
