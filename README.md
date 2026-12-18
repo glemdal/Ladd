@@ -34,7 +34,8 @@ cmake --build build --config Release
 Alternatively, with LLVM-MinGW on PATH:
 
 ```powershell
-clang++ -std=c++20 -Os -static -s -Wall main.cpp -mwindows -lhid -lsetupapi -lgdi32 -lshell32 -ladvapi32 -o Ladd.exe
+windres Ladd.rc -O coff -o Ladd.res.o
+clang++ Ladd.res.o -std=c++20 -Os -static -s -Wall main.cpp -mwindows -lhid -lsetupapi -lgdi32 -lshell32 -ladvapi32 -o Ladd.exe
 ```
 
 Independent project. Distributed under the [MIT license](LICENSE).

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
-project(Ladd VERSION 1.0.0 LANGUAGES CXX)
-add_executable(Ladd WIN32 main.cpp battery.h)
+project(Ladd VERSION 1.0.1 LANGUAGES CXX RC)
+add_executable(Ladd WIN32 main.cpp battery.h Ladd.rc)
 target_compile_features(Ladd PRIVATE cxx_std_20)
 target_link_libraries(Ladd PRIVATE hid setupapi gdi32 shell32 advapi32)
 if(MINGW)
