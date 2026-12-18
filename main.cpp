@@ -83,9 +83,6 @@ static void paintPanel(HWND hwnd) {
     auto px = [dpi](int n){ return MulDiv(n,dpi,96); };
     auto fg = light ? RGB(22,25,30) : RGB(248,249,250);
     auto muted = light ? RGB(89,96,105) : RGB(173,180,190);
-    auto accent = light ? RGB(0,116,94) : RGB(105,225,192);
-    if (current.percent >= 0 && current.percent <= 15)
-        accent = light ? RGB(178,55,18) : RGB(255,154,113);
     auto brush = GetStockObject(DC_BRUSH);
     SelectObject(dc,brush);
     SelectObject(dc,GetStockObject(NULL_PEN));
@@ -103,25 +100,29 @@ static void paintPanel(HWND hwnd) {
         SelectObject(dc,old);
         DeleteObject(font);
     };
-    label(L"VoltTray",20,12,120,14,600,fg);
-    wchar_t stamp[48] = L"Waiting for mouse";
-    if (busy) wcscpy_s(stamp,48,L"Refreshing\u2026");
-    else if (last >= 0)
-        swprintf(stamp,48,current.percent < 0 ? L"Last seen %02d:%02d" : L"Updated %02d:%02d",
-            updated.wHour,updated.wMinute);
-    label(stamp,140,13,140,12,400,muted,DT_RIGHT);
-    label(L"LIGHTSPEED",20,49,160,16,600,fg);
-    label(current.percent < 0 ? L"No response" : current.status == 1 ? L"Charging" :
-        current.status == 2 ? L"Full" : L"Wireless",20,71,150,13,400,muted);
+    // A single row. Only show status text when it changes the reading.
+    const bool offline = current.percent < 0;
+    auto pen = CreatePen(PS_SOLID,px(1),muted);
+    auto previous = SelectObject(dc,pen);
+    SelectObject(dc,GetStockObject(NULL_BRUSH));
+    RoundRect(dc,px(16),px(16),px(31),px(37),px(14),px(14));
+    MoveToEx(dc,px(23),px(20),nullptr);
+    LineTo(dc,px(23),px(25));
+    SelectObject(dc,previous);
+    DeleteObject(pen);
+
+    wchar_t name[40] = L"Mouse";
+    if (offline && last >= 0)
+        swprintf(name,40,L"Last seen %02d:%02d",updated.wHour,updated.wMinute);
+    else if (offline) wcscpy_s(name,40,L"No response");
+    else if (current.status == 1) wcscpy_s(name,40,L"Charging");
+    label(name,43,15,113,14,400,offline ? muted : fg);
     wchar_t value[12] = L"\u2014";
     if (last >= 0) swprintf(value,12,L"%d%%",last);
-    label(value,165,47,115,31,600,current.percent < 0 ? muted : fg,DT_RIGHT);
-    auto bar = [&](int width,COLORREF color){
-        SetDCBrushColor(dc,color);
-        RoundRect(dc,px(20),px(106),px(20+width),px(112),px(6),px(6));
-    };
-    bar(260,light ? RGB(224,227,231) : RGB(62,66,72));
-    if (current.percent > 0) bar(MulDiv(current.percent,260,100),accent);
+    auto ink = offline ? muted : fg;
+    if (!offline && current.percent <= 15)
+        ink = light ? RGB(178,55,18) : RGB(255,154,113);
+    label(value,157,14,51,16,600,ink,DT_RIGHT);
     EndPaint(hwnd,&ps);
 }
 
@@ -135,7 +136,7 @@ static void showPanel(HWND hwnd) {
     // Move to the destination monitor before measuring its DPI.
     SetWindowPos(hwnd,nullptr,r.left,r.top,1,1,SWP_NOACTIVATE|SWP_NOZORDER);
     int dpi = GetDpiForWindow(hwnd);
-    int width = MulDiv(300,dpi,96), height = MulDiv(132,dpi,96);
+    int width = MulDiv(224,dpi,96), height = MulDiv(52,dpi,96);
     int x = std::max(r.left+8,std::min(pt.x-width/2,r.right-width-8));
     int y = pt.y-height-12;
     if (y < r.top) y = pt.y+12;
