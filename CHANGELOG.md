@@ -1,18 +1,23 @@
 # Release notes
 
-## [1.3.1](https://github.com/glemdal/Ladd/releases/tag/v1.3.1) / Confirm updates in About Ladd
+## [1.3.1](https://github.com/glemdal/Ladd/releases/tag/v1.3.1) / The update window retired from hide-and-seek
 
-Review the version and file list directly in About Ladd. Choose Install and restart or Cancel. Checks time out after 30 seconds and downloads after 3 minutes. You can cancel until the verified files are handed off for installation.
+Someone found the old Yes/No prompt in a taskbar preview and couldn't get it to come out. So the question now lives right inside **About Ladd**.
 
-## [1.3.0](https://github.com/glemdal/Ladd/releases/tag/v1.3.0) / Meter for more mice
+Check the version and file list, then pick **Install and restart** or **Cancel**. Checks time out after 30 seconds, downloads after 3 minutes. You can cancel right up until installation starts.
 
-Meter locks onto the first mouse that sends relative movement through Windows Raw Input. Keep other mice still and move in quick circles for four seconds. Restart Meter to switch mice.
+Stuck on the old prompt? Close Ladd and replace the EXEs you use by hand this time. Keep your `backups` folder.
 
-Settings adds read-only DPI and report rate queries for the original PRO X SUPERLIGHT and compatible HID++ devices on slot 1. Click Reload to refresh. Values depend on firmware and still need hardware verification. Profile editing stays limited to the supported Superlight 2 configuration.
+## [1.3.0](https://github.com/glemdal/Ladd/releases/tag/v1.3.0) / The supporting cast gets an episode
 
-## [1.2.1](https://github.com/glemdal/Ladd/releases/tag/v1.2.1) / One row for Superlight
+- **Meter** now follows the first mouse you move, even if it's from another brand. Give it four seconds of quick circles. Restart Meter to switch mice.
+- **Settings** can ask the original PRO X SUPERLIGHT and compatible HID++ devices on slot 1 for DPI and Hz. Hit **Reload** for a fresh reading. Firmware varies and I still need to verify the numbers on hardware. Only the supported Superlight 2 setup can edit profiles.
 
-Ladd now checks one slot on the original wired PRO X SUPERLIGHT (046D:C094) to prevent six identical charging entries. The tray displays “PRO X Wireless” as “Superlight”. Receivers still support multiple devices. Settings and Meter functionality is unchanged.
+## [1.2.1](https://github.com/glemdal/Ladd/releases/tag/v1.2.1) / One mouse, six copies
+
+A friend plugged in one Superlight and got six identical rows. Impressive, but I think one will do.
+
+Ladd now checks a single slot on the wired original PRO X SUPERLIGHT (046D:C094) and shortens “PRO X Wireless” to “Superlight”. Receivers still get all six slots. Settings and Meter work as before.
 
 ## [1.2.0](https://github.com/glemdal/Ladd/releases/tag/v1.2.0) / One last manual swap :)
 

@@ -2,7 +2,9 @@
 
 I just wanted to know if my mouse would make it through one more game.
 
-Ladd puts the battery percentage next to the Windows clock. One little number, no G HUB required.
+So I made Ladd. It puts your Logitech battery percentage next to the Windows clock. No G HUB required.
+
+*I'll watch the battery. You play.* ( ˶ᵔ ᵕ ᵔ˶ )
 
 ![Ladd preview showing the tray number, wireless panel and USB charging panel](docs/images/preview.png)
 
@@ -12,7 +14,7 @@ Ladd puts the battery percentage next to the Windows clock. One little number, n
 
 **[Download the full kit for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.3.1/Ladd-1.3.1-win-x64.zip)** | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.3.1)
 
-Just here for the battery number? Grab the first file and you're done.
+Just here for the little number? Grab **Ladd.exe** and you're done. Settings and Meter are side quests.
 
 | Download | What it does |
 | --- | --- |
@@ -28,19 +30,23 @@ Extract the ZIP before running. Keep Settings and Meter together for **Test poll
 2. Look beside the clock. If the number's hiding behind the little arrow, drag it out.
 3. Left-click for a fresh reading. Right-click for **Start with Windows**, **Refresh** or **Exit Ladd**.
 
-Put `LaddSettings.exe` or `LaddMeter.exe` next to `Ladd.exe` and right-click the battery number. You'll see a shortcut for each app in that folder. Nothing else starts until you click. Right-click for **About Ladd** to check the version, license and GitHub link.
+Want the extras? Pop `LaddSettings.exe` or `LaddMeter.exe` beside `Ladd.exe`. Right-click the number and you'll see a shortcut for each one. They only run when you open them.
+
+**About Ladd** is in there too, with the version, license and GitHub link.
 
 | Right-click menu | About Ladd |
 | :---: | :---: |
 | ![Ladd tray menu with both tools, battery alert and startup enabled](docs/images/menu.png) | ![About Ladd showing version 1.2.0 and the Check for updates button](docs/images/about.png) |
 
-**Battery alert at 15%** is off by default. Turn it on in the same menu and Windows will get one notification per device when a reading hits 15% or lower. Charging or sleeping devices stay quiet. A reading above 15% resets the alert. Your choice survives restarts. Windows notification settings can silence the message.
+**Battery alert at 15%** is for those of us who see 16% and queue again anyway.
+
+It's off by default. Turn it on in the right-click menu for one heads-up per device at 15% or below. Charging or sleeping devices stay quiet. A reading above 15% resets the alert. Ladd remembers your choice after a restart. Windows notification settings can silence the message.
 
 Startup is off by default. If you turn it on, turn it off again before moving or deleting the file.
 
 ## Check for updates
 
-**Older prompt hidden or using 1.1.1 or earlier?** Exit Ladd, close Settings and Meter, then replace the EXEs you use with the 1.3.1 downloads above. Keep your `backups` folder and start `Ladd.exe` again.
+**Old update window playing hide-and-seek?** Exit Ladd, close Settings and Meter, then replace the EXEs you use with the 1.3.1 downloads above. Keep your `backups` folder and start `Ladd.exe` again. You’ll also need this manual swap if you’re on 1.1.1 or earlier.
 
 1. Right-click the battery number and choose **About Ladd → Check for updates**.
 2. Ladd checks the latest stable release on GitHub. If you're up to date, you're done.
@@ -60,7 +66,7 @@ Seeing a **?** instead? Give the mouse a wiggle and click the icon. Ladd also ch
 
 ![Ladd Settings showing the DPI, wireless and USB rates, lift-off distance and Test polling rate button](docs/images/settings.png)
 
-Settings adds read-only DPI and report rate queries for the original PRO X SUPERLIGHT and compatible HID++ devices on slot 1. Click Reload to refresh. Values depend on firmware and still need hardware verification. Profile editing stays limited to the supported Superlight 2 configuration.
+**Original PRO X SUPERLIGHT?** Open Settings and hit **Reload** to see what your mouse reports for DPI and Hz. This works in read-only mode on compatible HID++ devices in slot 1. What shows up depends on the firmware. I still need to check the readings on real hardware.
 
 Open `LaddSettings.exe` to edit the default DPI step on a Superlight 2 in onboard mode. The top line shows what the mouse reports over HID++. That Hz value can be misleading. The fields below are saved profile values, so they can differ if you switched steps.
 
@@ -70,17 +76,23 @@ Open `LaddSettings.exe` to edit the default DPI step on a Superlight 2 in onboar
 
 **Experimental.** Only format 7, slot 1 and matching X/Y settings are supported. Writes replace the whole sector. An interruption could leave an invalid profile. Restore requires a readable profile. On a wireless Superlight 2, the DPI test went from 1000 to 100 and back to 1000. Both axes followed each change, and the final 255 bytes matched the original backup. Lift-off distance switched from Medium to Low and back.
 
-Protocol references: [OpenMouse profile notes](https://github.com/OpenMouse-Project/mouse-protocol/blob/main/docs/logitech-onboard-profiles.md) and [Solaar](https://github.com/pwr-Solaar/Solaar).
+More on the protocol in the [OpenMouse profile notes](https://github.com/OpenMouse-Project/mouse-protocol/blob/main/docs/logitech-onboard-profiles.md) and [Solaar](https://github.com/pwr-Solaar/Solaar).
 
 ## Ladd Meter
 
-The mouse kept saying 1000 Hz. So I counted. (???)
+I set my mouse to 2000 Hz. It kept telling me 1000.
+
+So I made a tiny app to count. This was supposed to be a battery project.
 
 ![Ladd Meter showing 7482 Windows motion reports in four seconds, averaging 1870.50 Hz](docs/images/meter.png)
 
 *Example result rendered with the total from the 2000 Hz test below.*
 
-Click **Test polling rate** in Settings or open `LaddMeter.exe` directly. Keep the meter window in front. The standalone meter needs no other files. Unsaved edits stay in Settings. The meter checks what your mouse is doing right now. Draw quick circles on your mouse pad until the bar fills. No clicks needed. If you slow down, the four-second streak starts over. Press Esc to close.
+Open `LaddMeter.exe` on its own or click **Test polling rate** in Settings. Your unsaved edits can wait.
+
+1. Keep the Meter window in front. The first mouse you move gets the spotlight, so leave the others still.
+2. Draw quick circles until the bar fills. No clicks needed. If you slow down, the four-second streak starts over.
+3. Press **Esc** to close. Want to try another mouse? Open Meter again.
 
 | Wireless profile | HID++ reading | Motion reports in 4 s | Average |
 | --- | --- | --- | --- |
@@ -89,18 +101,17 @@ Click **Test polling rate** in Settings or open `LaddMeter.exe` directly. Keep t
 
 One run per setting on a Superlight 2 at 1000 DPI. Even the slowest quarter second in the second run came in at 1784 Hz. The mouse got past 1000 Hz even though the readout never budged.
 
-Meter counts nonzero movement reports delivered by Windows Raw Input. Speed, motion and scheduling affect the result. It can't see every USB poll. Meter locks onto the first mouse that sends relative movement through Windows Raw Input. Keep other mice still and move in quick circles for four seconds. Restart Meter to switch mice. Meter doesn't change settings or save your movements.
+Meter counts nonzero relative movement reports that Windows delivers through Raw Input. It can't see every USB poll. Speed, motion and scheduling all affect the result. Meter doesn't change settings or save your movements.
 
 ## Tested on my desk
 
 - **Ladd** - PRO X SUPERLIGHT 2 over LIGHTSPEED (046D:C54D) and USB (046D:C09B).
 - **Ladd Settings** - the same mouse over LIGHTSPEED and USB. With the cable plugged in, the mouse reported 1050 DPI, 500 Hz and Low after saving. I switched back to 1000 DPI, 1000 Hz and Medium and checked all 255 bytes against the backup. A perfect match.
-
 - **Original PRO X SUPERLIGHT** - A tester confirmed wireless battery readings and charging detection. The USB duplicate fix still needs a hardware retest.
 
 The tray supports up to 12 rows across compatible HID++ receivers. I've tested multi-device layouts with simulated readings. Other models and Bluetooth are still unverified.
 
-None of the apps need a network connection.
+All three apps work offline. Ladd only goes online when you ask it to check for or install an update.
 
 ## A quick tour
 
@@ -126,5 +137,7 @@ cmake --install build --config Release --prefix build/package
 ```
 
 All three programs land in `build/package`. For just the battery app, build with `--target Ladd` and skip the install step.
+
+Made by Glemdal for one more game.
 
 Independent project. Distributed under the [MIT license](LICENSE).
