@@ -141,7 +141,11 @@ inline bool allowedChange(const Sector& before,const Sector& after){
     return edit(expected,dpi(after),after[0],after[1],after[8+5*after[2]]) && expected==after;
 }
 
-enum class SaveResult { Changed, LowBattery, BackupFailed, Unverified, Stored, Live };
+inline int storedRate(const Sector& bytes,const wchar_t* path){
+    return 125<<bytes[wcsstr(path,L"pid_c09b")?1:0];
+}
+
+enum class SaveResult { Changed, LowBattery, BackupFailed, Unverified, Stored, Live, RateMismatch };
 
 template<class Link,class Backup,class Read>
 SaveResult writeProfile(Link& mouse,const Snapshot& initial,const Sector& next,Backup backup,Read read){
@@ -157,7 +161,8 @@ SaveResult writeProfile(Link& mouse,const Snapshot& initial,const Sector& next,B
     Snapshot live;
     if(!read(mouse,live))return SaveResult::Stored;
     if(live.id!=initial.id || live.bytes!=next)return SaveResult::Unverified;
-    const int rate=125<<next[wcsstr(initial.path,L"pid_c09b")?1:0];
+    const int rate=storedRate(next,initial.path);
+    if(live.hz!=rate)return SaveResult::RateMismatch;
     return live.liveX==dpi(next) && live.liveY==dpi(next,1) && live.hz==rate && live.lift==next[8+5*next[2]]
         ? SaveResult::Live : SaveResult::Stored;
 }

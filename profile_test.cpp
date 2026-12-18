@@ -35,7 +35,8 @@ static void transactions(Sector first){
     base.id=1; base.bytes=first; base.battery=71;
     Sector target=first;
     assert(edit(target,100,6,2,1));
-    for(int test=0;test<=12;++test){
+    for(int test=0;test<=14;++test){
+        wcscpy_s(base.path,512,test==14?L"pid_c09b":L"pid_c54d");
         FakeMouse m;
         m.before=first;
         Snapshot s=base;
@@ -59,13 +60,14 @@ static void transactions(Sector first){
             out=s;
             if(m.step){
                 out.bytes=target;out.liveX=out.liveY=test==10?800:100;
-                out.hz=8000;out.lift=1;
+                out.hz=test==13?1000:test==14?500:8000;out.lift=1;
                 return test!=11;
             }
             return true;
         };
         auto result=writeProfile(m,base,next,save,captureFake);
-        if(test==0 || test==12)assert(result==SaveResult::Live);
+        if(test==13)assert(result==SaveResult::RateMismatch);
+        else if(test==0 || test==12 || test==14)assert(result==SaveResult::Live);
         else if(test==1 || test==2)assert(result==SaveResult::LowBattery);
         else if(test==5)assert(result==SaveResult::BackupFailed);
         else if(test==9)assert(result==SaveResult::Unverified);

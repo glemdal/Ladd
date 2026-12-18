@@ -68,7 +68,11 @@ static void reload(HWND w){
         status(w,L"Custom axis or stage settings. Read only.");
         return;
     }
-    status(w,L"Editing the default DPI step. Save creates a local backup first.");
+    int rate=storedRate(base.bytes,base.path);
+    if(rate!=base.hz){
+        swprintf(text,120,L"Saved %d Hz, but the mouse reports %d Hz. Check again with Reload.",rate,base.hz);
+        status(w,text);
+    }else status(w,L"Editing the default DPI step. Save creates a local backup first.");
     EnableWindow(GetDlgItem(w,111),TRUE);
     EnableWindow(GetDlgItem(w,109),TRUE);
 }
@@ -117,6 +121,7 @@ static void save(HWND w){
         case SaveResult::LowBattery: result=L"Charge to at least 20% and reload before saving.";return;
         case SaveResult::BackupFailed: result=L"Backup failed. Nothing written. Check folder permissions.";return;
         case SaveResult::Unverified: result=L"Write not verified. Check the mouse and backup before retrying.";break;
+        case SaveResult::RateMismatch: result=L"Saved, but the active polling rate differs. Click Reload to compare.";break;
         case SaveResult::Stored: result=L"Profile saved. Reload or reconnect to check live values.";break;
         case SaveResult::Live: result=L"Saved. Profile and live values verified.";break;
         }

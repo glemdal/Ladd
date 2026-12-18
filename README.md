@@ -32,14 +32,14 @@ Build `LaddSettings.exe` separately to edit the default DPI step on a Superlight
 - **Reload** discards your edits. **Restore** loads these four fields from a matching backup for review. It leaves buttons, macros and the other DPI steps alone.
 - **Save** asks for confirmation, checks the active profile again and backs up the 255-byte sector in `backups` beside the executable. Keep that folder private. Leave the mouse connected until verification finishes. Reconnect and reload if live values lag behind.
 
-**Experimental.** Only format 7, slot 1 and matching X/Y settings are supported. Writes replace the whole sector. An interruption could leave an invalid profile. Restore requires a readable profile. On a wireless Superlight 2, the DPI test went from 1000 to 100 and back to 1000. Both axes followed each change, and the final 255 bytes matched the original backup. Rate and lift-off edits have only been tested in simulation. The 1.0.1 download is the tray app only.
+**Experimental.** Only format 7, slot 1 and matching X/Y settings are supported. Writes replace the whole sector. An interruption could leave an invalid profile. Restore requires a readable profile. On a wireless Superlight 2, the DPI test went from 1000 to 100 and back to 1000. Both axes followed each change, and the final 255 bytes matched the original backup. Lift-off distance switched from Medium to Low and back. The wireless profile stored 2000 Hz, but the mouse still reported 1000 Hz after a power cycle. Settings flags this mismatch. The live figure comes from the mouse, not a measurement of USB traffic. We restored the original 1000 Hz profile and checked it byte for byte. The 1.0.1 download is the tray app only.
 
 Protocol references: [OpenMouse profile notes](https://github.com/OpenMouse-Project/mouse-protocol/blob/main/docs/logitech-onboard-profiles.md) and [Solaar](https://github.com/pwr-Solaar/Solaar).
 
 ## Tested on my desk
 
 - **Ladd** - PRO X SUPERLIGHT 2 over LIGHTSPEED (046D:C54D) and USB (046D:C09B).
-- **Ladd Settings** - the same mouse over LIGHTSPEED. USB still needs a test.
+- **Ladd Settings** - the same mouse over LIGHTSPEED, plus a USB read-back of the restored profile. Writing over USB is untested.
 
 The tray supports up to 12 rows across compatible HID++ receivers. I've tested multi-device layouts with simulated readings. Other models and Bluetooth are still unverified.
 
