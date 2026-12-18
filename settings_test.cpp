@@ -6,6 +6,9 @@ int main(){
     assert(edit(s,1000,3,3,2));
     auto h=CreateDialogW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(100),nullptr,dialogProc);
     assert(h);
+    wchar_t caption[32]{};
+    GetDlgItemTextW(h,112,caption,32);
+    assert(!wcscmp(caption,L"Test polling rate") && !meterProcess);
     base.bytes=s;
     base.id=1;
     showValues(h,s);

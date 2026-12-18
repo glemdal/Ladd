@@ -135,6 +135,37 @@ static void save(HWND w){
     status(w,result);
 }
 
+// Launch only the sibling executable. Never search PATH or the working directory.
+static HANDLE meterProcess=nullptr;
+static void openMeter(HWND w){
+    if(meterProcess && WaitForSingleObject(meterProcess,0)==WAIT_OBJECT_0){
+        CloseHandle(meterProcess);
+        meterProcess=nullptr;
+    }
+    if(HWND running=FindWindowW(L"LaddMeter",L"Ladd Meter")){
+        if(IsIconic(running))ShowWindowAsync(running,SW_RESTORE);
+        SetForegroundWindow(running);
+        return;
+    }
+    if(meterProcess)return;
+    wchar_t path[MAX_PATH]{};
+    DWORD n=GetModuleFileNameW(nullptr,path,MAX_PATH);
+    auto slash=n && n<MAX_PATH ? wcsrchr(path,L'\\') : nullptr;
+    if(!slash || wcscpy_s(slash+1,MAX_PATH-(slash+1-path),L"LaddMeter.exe")){
+        status(w,L"Can't locate Ladd Meter. Try a shorter folder path.");
+        return;
+    }
+    STARTUPINFOW startup{};
+    startup.cb=sizeof(startup);
+    PROCESS_INFORMATION process{};
+    if(!CreateProcessW(path,nullptr,nullptr,nullptr,FALSE,0,nullptr,nullptr,&startup,&process)){
+        status(w,L"Couldn't start Ladd Meter. Keep LaddMeter.exe beside LaddSettings.exe.");
+        return;
+    }
+    CloseHandle(process.hThread);
+    meterProcess=process.hProcess;
+}
+
 static INT_PTR CALLBACK dialogProc(HWND w,UINT msg,WPARAM wp,LPARAM lp){
     switch(msg){
     case WM_INITDIALOG:{
@@ -217,6 +248,7 @@ static INT_PTR CALLBACK dialogProc(HWND w,UINT msg,WPARAM wp,LPARAM lp){
     case WM_COMMAND:
         switch(LOWORD(wp)){
         case IDCANCEL:EndDialog(w,0);return TRUE;
+        case 112:openMeter(w);return TRUE;
         case 109:restore(w);return TRUE;
         case 110:reload(w);return TRUE;
         case 111:if(IsWindowEnabled(GetDlgItem(w,111)))save(w);return TRUE;
@@ -236,6 +268,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int){
         if(slash){*slash=0;swprintf(folder,MAX_PATH,L"%ls\\backups",path);}
     }
     auto rc=DialogBoxW(instance,MAKEINTRESOURCEW(100),nullptr,dialogProc);
+    if(meterProcess)CloseHandle(meterProcess);
     DeleteObject(bg);DeleteObject(field);DeleteObject(heading);CloseHandle(mutex);
     return rc==-1;
 }

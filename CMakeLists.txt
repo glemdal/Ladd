@@ -21,6 +21,8 @@ if(MINGW)
     target_link_options(LaddMeter PRIVATE -static)
 endif()
 
+add_dependencies(LaddSettings LaddMeter)
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(profile_test profile_test.cpp)

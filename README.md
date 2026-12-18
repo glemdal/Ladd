@@ -40,7 +40,7 @@ Protocol references: [OpenMouse profile notes](https://github.com/OpenMouse-Proj
 
 The mouse kept saying 1000 Hz. So I counted.
 
-Build `LaddMeter.exe`, open it and keep its window in front. Draw quick circles on your mouse pad until the bar fills. No clicks needed. If you slow down, the four-second streak starts over. Press Esc to close.
+Click **Test polling rate** in Settings or open `LaddMeter.exe` directly. Keep both files in the same folder and the meter window in front. Unsaved edits stay in Settings. The meter checks what your mouse is doing right now. Draw quick circles on your mouse pad until the bar fills. No clicks needed. If you slow down, the four-second streak starts over. Press Esc to close.
 
 | Wireless profile | HID++ reading | Motion reports in 4 s | Average |
 | --- | --- | --- | --- |
