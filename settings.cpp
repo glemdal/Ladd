@@ -14,7 +14,7 @@ static COLORREF surface,ink,muted,control;
 static bool loadFile(const wchar_t* path,Sector& s){
     FILE* fp=_wfopen(path,L"rb");
     if(!fp)return false;
-    bool ok=fread(s.data(),1,s.size(),fp)==s.size() && fgetc(fp)==EOF && valid(s);
+    bool ok=fread(s.data(),1,s.size(),fp)==s.size() && fgetc(fp)==EOF && !ferror(fp) && editable(s);
     fclose(fp);
     return ok;
 }
@@ -82,7 +82,7 @@ static void restore(HWND w){
     dialog.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR;
     if(!GetOpenFileNameW(&dialog))return;
     Sector other{};
-    if(!loadFile(file,other)||dpi(other)!=dpi(other,1)||other[2]!=base.bytes[2]){
+    if(!loadFile(file,other)||other[2]!=base.bytes[2]){
         status(w,L"Choose a valid backup with the same default step."); return;
     }
     showValues(w,other);
@@ -91,7 +91,11 @@ static void restore(HWND w){
 static void save(HWND w){
     Sector next=base.bytes;
     auto selection=[&](int id){return int(SendDlgItemMessageW(w,id,CB_GETCURSEL,0,0));};
-    int d=GetDlgItemInt(w,104,nullptr,FALSE);
+    wchar_t input[7]{};
+    int len=GetDlgItemTextW(w,104,input,7);
+    int d=0;
+    if(len>=3 && len<=5 && wcsspn(input,L"0123456789")==size_t(len))
+        d=GetDlgItemInt(w,104,nullptr,FALSE);
     if(!edit(next,d,selection(105),selection(106),1+selection(107))){
         status(w,L"Use 100 to 32000 DPI in steps of 50 and select all three options.");return;
     }
@@ -104,21 +108,19 @@ static void save(HWND w){
     bool attempted=false;
     visitInterfaces([&](HANDLE h,const wchar_t* path){
         if(attempted || wcscmp(path,base.path))return;
-        Mouse m{h}; Snapshot fresh;
-        if(!capture(m,fresh)||fresh.id!=base.id||fresh.bytes!=base.bytes){
-            result=L"Can't confirm the original profile. Reload and try again.";return;
-        }
-        if(fresh.battery<20){result=L"Charge to at least 20% and reload before saving.";return;}
-        if(!backup(fresh)){result=L"Backup failed. Nothing written. Check folder permissions.";return;}
-        if(m.profile()!=fresh.id){result=L"Profile changed. Reload before saving.";return;}
-        attempted=true;
-        status(w,L"Saving... Keep the mouse connected.");
+        Mouse m{h};
+        status(w,L"Checking and saving... Keep the mouse connected.");
         UpdateWindow(w);
-        if(!commit(m,fresh.id,next)){
-            result=L"Write not verified. Check the mouse and backup before retrying.";return;
+        auto state=writeProfile(m,base,next,backup,capture);
+        switch(state){
+        case SaveResult::Changed: result=L"Can't confirm the original profile. Reload and try again.";return;
+        case SaveResult::LowBattery: result=L"Charge to at least 20% and reload before saving.";return;
+        case SaveResult::BackupFailed: result=L"Backup failed. Nothing written. Check folder permissions.";return;
+        case SaveResult::Unverified: result=L"Write not verified. Check the mouse and backup before retrying.";break;
+        case SaveResult::Stored: result=L"Profile saved. Reload or reconnect to check live values.";break;
+        case SaveResult::Live: result=L"Saved. Profile and live values verified.";break;
         }
-        base.bytes=next;
-        result=L"Saved and verified. Reconnect if the live values haven't updated.";
+        attempted=true;
     });
     if(attempted){
         EnableWindow(GetDlgItem(w,111),FALSE);
@@ -145,7 +147,7 @@ static INT_PTR CALLBACK dialogProc(HWND w,UINT msg,WPARAM wp,LPARAM lp){
         field=CreateSolidBrush(control);
         heading=CreateFontW(-MulDiv(20,GetDpiForWindow(w),96),0,0,0,600,0,0,0,1,0,0,5,0,L"Segoe UI");
         SendDlgItemMessageW(w,101,WM_SETFONT,(WPARAM)heading,TRUE);
-        SendDlgItemMessageW(w,104,EM_SETLIMITTEXT,5,0);
+        SendDlgItemMessageW(w,104,EM_SETLIMITTEXT,16,0);
         for(int i=0;i<7;i++){
             wchar_t rate[24];
             swprintf(rate,24,L"%d Hz",125<<i);

@@ -20,6 +20,61 @@ struct Mock {
         return id==1 && step==18;
     }
 };
+struct FakeMouse:Mock {
+    Sector before{};
+    int active=1;
+    int profile(){return active;}
+    bool read(BYTE id,Sector& out){
+        if(!step){out=before;return true;}
+        return Mock::read(id,out);
+    }
+};
+
+static void transactions(Sector first){
+    Snapshot base{};
+    base.id=1; base.bytes=first; base.battery=71;
+    Sector target=first;
+    assert(edit(target,100,6,2,1));
+    for(int test=0;test<=12;++test){
+        FakeMouse m;
+        m.before=first;
+        Snapshot s=base;
+        auto next=target;
+        if(test==1)s.battery=19;
+        if(test==2)s.battery=-1;
+        if(test==3)s.id=2;
+        if(test==4)s.bytes=target;
+        if(test==6)m.active=2;
+        if(test==7)m.before=target;
+        if(test==8){next[40]^=1;seal(next);}
+        if(test==9)m.fail=4;
+        if(test==12)s.battery=20;
+        bool backed=false;
+        auto save=[&](const Snapshot& copy){
+            assert(!m.step && copy.bytes==first);
+            backed=true;
+            return test!=5;
+        };
+        auto captureFake=[&](FakeMouse&,Snapshot& out){
+            out=s;
+            if(m.step){
+                out.bytes=target;out.liveX=out.liveY=test==10?800:100;
+                out.hz=8000;out.lift=1;
+                return test!=11;
+            }
+            return true;
+        };
+        auto result=writeProfile(m,base,next,save,captureFake);
+        if(test==0 || test==12)assert(result==SaveResult::Live);
+        else if(test==1 || test==2)assert(result==SaveResult::LowBattery);
+        else if(test==5)assert(result==SaveResult::BackupFailed);
+        else if(test==9)assert(result==SaveResult::Unverified);
+        else if(test==10 || test==11)assert(result==SaveResult::Stored);
+        else assert(result==SaveResult::Changed);
+        if(test>=1 && test<=8)assert(!m.step);
+        if(m.step)assert(backed);
+    }
+}
 int main(){
     Sector s{};
     s.fill(0xff);
@@ -27,6 +82,7 @@ int main(){
     seal(s);
     assert(edit(s,800,3,3,2));
     auto original=s;
+    transactions(original);
     assert(!edit(s,801,3,3,2) && !edit(s,800,3,4,2) && !edit(s,800,7,3,2));
     assert(s==original);
     assert(edit(s,1600,6,2,1) && valid(s) && dpi(s)==1600 && dpi(s,1)==1600);
@@ -44,5 +100,34 @@ int main(){
     s[240]^=1;
     Mock corrupt;
     assert(!commit(corrupt,1,s) && !corrupt.step);
+    for(int stage=0; stage<5; ++stage){
+        auto a=original;
+        a[2]=BYTE(stage);
+        seal(a);
+        for(int d=100;d<=32000;d+=50){
+            auto b=a;
+            int w=(d/50)%7, c=(d/50)%4, l=1+(d/50)%3;
+            assert(edit(b,d,w,c,l) && valid(b) && dpi(b)==d && dpi(b,1)==d);
+            assert(b[0]==w && b[1]==c && b[8+5*stage]==l);
+            for(int j=2;j<253;j++)
+                if(j<4+stage*5 || j>8+stage*5) assert(b[j]==a[j]);
+        }
+    }
+    for(int d:{-1,0,50,99,101,31999,32001,32050,65535}){
+        auto a=original;
+        assert(!edit(a,d,3,3,2) && a==original);
+    }
+    for(int i=0;i<255;++i){
+        auto a=original; a[i]^=1;
+        assert(!valid(a));
+    }
+    for(int i:{0,6,255}){
+        Mock invalid;
+        assert(!commit(invalid,BYTE(i),original) && invalid.step==0);
+    }
+    for(int n:{-1,0,4,255}){
+        auto a=original;
+        assert(!edit(a,1000,3,3,n) && a==original);
+    }
     puts("Profile tests passed");
 }

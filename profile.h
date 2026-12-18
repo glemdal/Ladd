@@ -96,15 +96,17 @@ struct Snapshot {
     Sector bytes{};
     wchar_t path[512]{};
     BYTE id=0;
-    int liveX=0,liveY=0,hz=0,battery=-1;
+    int liveX=0,liveY=0,hz=0,battery=-1,lift=0;
 };
 
 inline bool capture(Mouse& m,Snapshot& s){
+    s.battery=-1;
     int n=m.profile();
     if(!n || !m.get(5,0) || m.reply[4]!=7 || !m.get(5,16) ||
        memcmp(m.reply+4,"PRO X 2",7)!=0)return false;
     s.id=BYTE(n);
     if(!m.read(s.id,s.bytes) || !m.get(0x2202,0x50))return false;
+    s.lift=m.reply[13];
     s.liveX=m.reply[5]*256+m.reply[6];
     s.liveY=m.reply[9]*256+m.reply[10];
     if(!m.get(0x8061,0x20)||m.reply[4]>6)return false;
@@ -127,3 +129,35 @@ inline bool discover(Snapshot& out){
     return found==1;
 }
 
+inline bool editable(const Sector& s){
+    if(!valid(s))return false;
+    int d=dpi(s), lift=s[8+5*s[2]];
+    return d==dpi(s,1) && d>=100 && d<=32000 && d%50==0 && lift>=1 && lift<=3;
+}
+
+inline bool allowedChange(const Sector& before,const Sector& after){
+    if(!editable(before)||!editable(after)||before==after)return false;
+    Sector expected=before;
+    return edit(expected,dpi(after),after[0],after[1],after[8+5*after[2]]) && expected==after;
+}
+
+enum class SaveResult { Changed, LowBattery, BackupFailed, Unverified, Stored, Live };
+
+template<class Link,class Backup,class Read>
+SaveResult writeProfile(Link& mouse,const Snapshot& initial,const Sector& next,Backup backup,Read read){
+    Snapshot fresh;
+    if(!allowedChange(initial.bytes,next) || !read(mouse,fresh) ||
+       fresh.id!=initial.id || fresh.bytes!=initial.bytes)return SaveResult::Changed;
+    if(fresh.battery<20)return SaveResult::LowBattery;
+    if(!backup(fresh))return SaveResult::BackupFailed;
+    Sector check{};
+    if(mouse.profile()!=fresh.id || !mouse.read(fresh.id,check) || check!=initial.bytes ||
+       mouse.profile()!=fresh.id)return SaveResult::Changed;
+    if(!commit(mouse,fresh.id,next))return SaveResult::Unverified;
+    Snapshot live;
+    if(!read(mouse,live))return SaveResult::Stored;
+    if(live.id!=initial.id || live.bytes!=next)return SaveResult::Unverified;
+    const int rate=125<<next[wcsstr(initial.path,L"pid_c09b")?1:0];
+    return live.liveX==dpi(next) && live.liveY==dpi(next,1) && live.hz==rate && live.lift==next[8+5*next[2]]
+        ? SaveResult::Live : SaveResult::Stored;
+}
