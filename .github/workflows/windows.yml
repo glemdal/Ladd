@@ -1,0 +1,42 @@
+name: Windows build and tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configure x64
+        run: cmake -S . -B build -A x64 -DBUILD_TESTING=ON
+      - name: Build all three apps
+        run: cmake --build build --config Release --parallel
+      - name: Run tests
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+      - name: Stage portable apps
+        run: |
+          cmake --install build --config Release --prefix build/package
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item LICENSE build/package
+          foreach ($app in 'Ladd.exe','LaddSettings.exe','LaddMeter.exe') {
+            if (!(Test-Path "build/package/$app")) { throw "Missing $app" }
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Ladd-win-x64
+          path: build/package/
+          if-no-files-found: error
+          retention-days: 14
