@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <cwchar>
 #include <algorithm>
-#include <vector>
+#include <initializer_list>
 
 // Count only non-zero relative motion. No hooks, clicks, coordinates or movement logs.
 struct Meter {
@@ -17,23 +17,12 @@ struct Meter {
     int progress=0;
     wchar_t resultLine[160]{};
 
-    bool selectMouse(){
-        UINT n=0;
-        if(GetRawInputDeviceList(nullptr,&n,sizeof(RAWINPUTDEVICELIST))!=0 || !n)return false;
-        std::vector<RAWINPUTDEVICELIST> list(n);
-        UINT count=GetRawInputDeviceList(list.data(),&n,sizeof(RAWINPUTDEVICELIST));
-        if(count==UINT(-1))return false;
-        for(UINT i=0;i<count;i++){
-            if(list[i].dwType!=RIM_TYPEMOUSE)continue;
-            wchar_t name[1024]{};
-            UINT size=1024;
-            if(GetRawInputDeviceInfoW(list[i].hDevice,RIDI_DEVICENAME,name,&size)==UINT(-1))continue;
-            CharUpperBuffW(name,lstrlenW(name));
-            if(!wcsstr(name,L"VID_046D&PID_C54D")&&!wcsstr(name,L"VID_046D&PID_C09B"))continue;
-            if(mouse)return false;
-            mouse=list[i].hDevice;
-        }
-        return mouse!=nullptr;
+    // Lock only on real relative motion, never on a click or scroll.
+    bool accepts(HANDLE device,const RAWMOUSE& motion){
+        if(!device || (motion.usFlags&MOUSE_MOVE_ABSOLUTE) ||
+           (!motion.lLastX && !motion.lLastY))return false;
+        if(!mouse)mouse=device;
+        return mouse==device;
     }
     int bin() const {
         LARGE_INTEGER now;
@@ -45,9 +34,9 @@ struct Meter {
         RAWINPUT raw{};
         UINT size=sizeof(raw);
         if(GetRawInputData(handle,RID_INPUT,&raw,&size,sizeof(RAWINPUTHEADER))==UINT(-1) ||
-           raw.header.dwType!=RIM_TYPEMOUSE || raw.header.hDevice!=mouse)return;
+           raw.header.dwType!=RIM_TYPEMOUSE)return;
         auto& m=raw.data.mouse;
-        if((m.usFlags&MOUSE_MOVE_ABSOLUTE)||(!m.lLastX&&!m.lLastY))return;
+        if(!accepts(raw.header.hDevice,m))return;
         int i=bin();
         if(i<0||i>=240)return;
         ++reports[i];
@@ -94,7 +83,7 @@ static LRESULT CALLBACK receive(HWND w,UINT msg,WPARAM wp,LPARAM lp){
         };
         bool done=state->resultLine[0];
         line(18,23,done?state->resultLine:active?L"Move in quick circles":L"Click here to start",RGB(248,249,250));
-        line(62,15,done?L"Windows Raw Input    /    Esc to close":L"Keep this window active for 4 seconds of steady motion",RGB(188,192,201));
+        line(62,15,done?L"Windows Raw Input    /    Esc to close":L"First moving mouse locks in. Keep moving for 4 seconds.",RGB(188,192,201));
         RECT track{40,125,r.right-40,130};
         SetDCBrushColor(dc,RGB(70,72,76));FillRect(dc,&track,(HBRUSH)GetStockObject(DC_BRUSH));
         track.right=40+(track.right-40)*state->progress/16;
@@ -117,10 +106,6 @@ static LRESULT CALLBACK receive(HWND w,UINT msg,WPARAM wp,LPARAM lp){
 
 static int measure(){
     Meter m;
-    if(!m.selectMouse()){
-        MessageBoxW(nullptr,L"Connect one Superlight 2 by USB or LIGHTSPEED. Keep only one connection plugged in.",L"Ladd Meter",MB_OK);
-        return 0;
-    }
     WNDCLASSW cls{};
     cls.hInstance=GetModuleHandleW(nullptr);
     cls.hIcon=LoadIconW(cls.hInstance,MAKEINTRESOURCEW(1));
@@ -138,7 +123,7 @@ static int measure(){
     m.frequency=f.QuadPart;m.start=t.QuadPart;
     ShowWindow(w,SW_SHOWNORMAL);
     SetForegroundWindow(w);
-    puts("Ready! Draw quick circles for 6 seconds. No clicks needed.");
+    puts("Ready! Draw quick circles for 4 seconds. No clicks needed.");
     fflush(stdout);
     int total=0,streak=0;
     for(int i=0;i<240;){

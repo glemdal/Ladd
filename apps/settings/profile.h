@@ -48,6 +48,11 @@ struct Mouse {
         return query(h,1,0,0,root,BYTE(id>>8),BYTE(id),12) && root[4] &&
                query(h,1,root[4],fn,reply,0,0,12);
     }
+    bool namePart(int offset){
+        BYTE root[20]{};
+        return query(h,1,0,0,root,0,5,12) && root[4] &&
+               query(h,1,root[4],16,reply,BYTE(offset),0,12);
+    }
     bool command(BYTE fn,const BYTE* payload=nullptr,int count=0){
         BYTE packet[20]={17,1,feature,BYTE(fn|12)};
         if(count) memcpy(packet+4,payload,count);
@@ -96,6 +101,7 @@ struct Snapshot {
     Sector bytes{};
     wchar_t path[512]{};
     BYTE id=0;
+    wchar_t model[48]{};
     int liveX=0,liveY=0,hz=0,battery=-1,lift=0;
 };
 
@@ -114,13 +120,47 @@ inline bool capture(Mouse& m,Snapshot& s){
     if(m.get(0x1004,16) && m.reply[4]<=100)s.battery=m.reply[4];
     return m.profile()==n;
 }
+// A live reading never grants access to the profile writer (id stays zero).
+template<class Link>
+bool readLive(Link& m,Snapshot& s){
+    s={};
+    if(!m.get(5,0))return false;
+    {
+        int length=m.reply[4];
+        char name[48]{};
+        if(length>0 && length<48){
+            for(int i=0;i<length;i+=16){
+                if(!m.namePart(i))return false;
+                memcpy(name+i,m.reply+4,length-i<16?length-i:16);
+            }
+            MultiByteToWideChar(CP_UTF8,0,name,-1,s.model,48);
+        }
+    }
+    bool original=!wcscmp(s.model,L"PRO X Wireless") || !wcscmp(s.model,L"PRO X SUPERLIGHT");
+    if(original)wcscpy_s(s.model,48,L"Superlight");
+    if(!wcscmp(s.model,L"PRO X 2"))wcscpy_s(s.model,48,L"Superlight 2");
+    if(m.get(0x2201,0x20) && m.reply[4]==0){
+        int dpi=m.reply[5]*256+m.reply[6];
+        s.liveX=dpi?dpi:m.reply[7]*256+m.reply[8];
+    }else if(m.get(0x2202,0x50)){
+        s.liveX=m.reply[5]*256+m.reply[6];
+        s.liveY=m.reply[9]*256+m.reply[10];
+    }
+    if(m.get(0x8060,0x10) && m.reply[4]>=1 && m.reply[4]<=8)
+        s.hz=1000/m.reply[4];
+    else if(m.get(0x8061,0x20) && m.reply[4]<=6)
+        s.hz=125<<m.reply[4];
+    if(!s.model[0])wcscpy_s(s.model,48,L"Logitech");
+    return original || s.liveX || s.hz;
+}
+
 inline bool discover(Snapshot& out){
     int found=0;
     visitInterfaces([&](HANDLE h,const wchar_t* path){
-        if(!wcsstr(path,L"pid_c54d")&&!wcsstr(path,L"pid_c09b"))return;
+        bool supported=wcsstr(path,L"pid_c54d")||wcsstr(path,L"pid_c09b");
         Mouse m{h};
         Snapshot s;
-        if(capture(m,s)||capture(m,s)){
+        if((supported && (capture(m,s)||capture(m,s))) || readLive(m,s)){
             wcscpy_s(s.path,512,path);
             out=s;
             ++found;

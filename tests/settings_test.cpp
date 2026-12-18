@@ -1,5 +1,22 @@
 #include "../apps/settings/settings.cpp"
 #include <cassert>
+struct Reader {
+    BYTE reply[20]{};
+    bool available=true;
+    bool namePart(int offset){
+        assert(!offset);
+        memcpy(reply+4,"PRO X Wireless",14);
+        return true;
+    }
+    bool get(unsigned id,BYTE fn){
+        memset(reply,0,sizeof(reply));
+        if(id==5 && !fn){reply[4]=14;return true;}
+        if(!available)return false;
+        if(id==0x2201 && fn==0x20){reply[5]=3;reply[6]=32;return true;}
+        if(id==0x8060 && fn==0x10){reply[4]=2;return true;}
+        return false;
+    }
+};
 int main(){
     Sector s{};
     seal(s);
@@ -9,6 +26,18 @@ int main(){
     wchar_t caption[32]{};
     GetDlgItemTextW(h,112,caption,32);
     assert(!wcscmp(caption,L"Test polling rate"));
+    clearSettings(h);
+    Reader reader;
+    base.id=3;
+    assert(readLive(reader,base) && !base.id && base.liveX==800 && base.hz==500);
+    assert(!wcscmp(base.model,L"Superlight"));
+    displayLive(h,base);
+    for(int id:{104,105,106,107,109,111})assert(!IsWindowEnabled(GetDlgItem(h,id)));
+    assert(IsWindowEnabled(GetDlgItem(h,112)));
+    GetDlgItemTextW(h,102,caption,32);
+    assert(!wcscmp(caption,L"Read only"));
+    reader.available=false;
+    assert(readLive(reader,base) && !base.id && !base.hz && !base.liveX);
     base.bytes=s;
     base.id=1;
     showValues(h,s);

@@ -43,7 +43,20 @@ static void showValues(HWND w,const Sector& b){
     SendDlgItemMessageW(w,106,CB_SETCURSEL,b[1],0);
     SendDlgItemMessageW(w,107,CB_SETCURSEL,b[8+5*b[2]]-1,0);
 }
-static void reload(HWND w){
+static void displayLive(HWND w,const Snapshot& s){
+    SetDlgItemTextW(w,101,s.model);
+    SetDlgItemTextW(w,102,L"Read only");
+    wchar_t text[96],speed[28]=L"Hz unavailable",resolution[36]=L"DPI unavailable";
+    if(s.hz)swprintf(speed,28,L"%d Hz",s.hz);
+    if(s.liveX)swprintf(resolution,36,L"%d DPI",s.liveX);
+    if(s.liveY && s.liveY!=s.liveX)swprintf(resolution,36,L"%d / %d DPI",s.liveX,s.liveY);
+    swprintf(text,96,L"HID++    %ls    /    %ls",resolution,speed);
+    SetDlgItemTextW(w,103,text);
+    status(w,L"Live values only. Click Reload to refresh or Test polling rate to measure movement.");
+}
+static void clearSettings(HWND w){
+    SetDlgItemTextW(w,101,L"Mouse");
+    for(int id=104;id<=107;id++)EnableWindow(GetDlgItem(w,id),FALSE);
     EnableWindow(GetDlgItem(w,111),FALSE);
     EnableWindow(GetDlgItem(w,109),FALSE);
     base={};
@@ -51,12 +64,17 @@ static void reload(HWND w){
     SetDlgItemTextW(w,103,L"");
     SetDlgItemTextW(w,104,L"");
     for(int id=105;id<=107;id++)SendDlgItemMessageW(w,id,CB_SETCURSEL,-1,0);
+}
+static void reload(HWND w){
+    clearSettings(w);
     status(w,L"Reading mouse...");
     UpdateWindow(w);
     if(!discover(base)){
-        status(w,L"Wake one Superlight 2 in onboard mode, then click Reload.");
+        status(w,L"Connect one awake Logitech mouse, then click Reload.");
         return;
     }
+    if(!base.id){displayLive(w,base);return;}
+    SetDlgItemTextW(w,101,L"Superlight 2");
     wchar_t text[120];
     swprintf(text,120,L"Profile %d   /   Step %d",base.id,base.bytes[2]+1);
     SetDlgItemTextW(w,102,text);
@@ -74,6 +92,7 @@ static void reload(HWND w){
         swprintf(text,120,L"Profile %d Hz, HID++ %d Hz. Try Ladd Meter to check motion reports.",rate,base.hz);
         status(w,text);
     }else status(w,L"Editing the default DPI step. Save creates a local backup first.");
+    for(int id=104;id<=107;id++)EnableWindow(GetDlgItem(w,id),TRUE);
     EnableWindow(GetDlgItem(w,111),TRUE);
     EnableWindow(GetDlgItem(w,109),TRUE);
 }
@@ -224,9 +243,9 @@ static INT_PTR CALLBACK dialogProc(HWND w,UINT msg,WPARAM wp,LPARAM lp){
         switch(LOWORD(wp)){
         case IDCANCEL:EndDialog(w,0);return TRUE;
         case 112:openMeter(w);return TRUE;
-        case 109:restore(w);return TRUE;
+        case 109:if(base.id && IsWindowEnabled(GetDlgItem(w,109)))restore(w);return TRUE;
         case 110:reload(w);return TRUE;
-        case 111:if(IsWindowEnabled(GetDlgItem(w,111)))save(w);return TRUE;
+        case 111:if(base.id && IsWindowEnabled(GetDlgItem(w,111)))save(w);return TRUE;
         }
     }
     return FALSE;

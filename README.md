@@ -10,15 +10,15 @@ Ladd puts the battery percentage next to the Windows clock. One little number, n
 
 ## Downloads
 
-**[Download the full kit for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.2.1/Ladd-1.2.1-win-x64.zip)** | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.2.1)
+**[Download the full kit for Windows 11 x64](https://github.com/glemdal/Ladd/releases/download/v1.3.0/Ladd-1.3.0-win-x64.zip)** | [Release notes](https://github.com/glemdal/Ladd/releases/tag/v1.3.0)
 
 Just here for the battery number? Grab the first file and you're done.
 
 | Download | What it does |
 | --- | --- |
-| [Ladd.exe](https://github.com/glemdal/Ladd/releases/download/v1.2.1/Ladd.exe) | Shows battery percentage in the tray. |
-| [LaddSettings.exe](https://github.com/glemdal/Ladd/releases/download/v1.2.1/LaddSettings.exe) | Edits a Superlight 2 onboard profile. Experimental. |
-| [LaddMeter.exe](https://github.com/glemdal/Ladd/releases/download/v1.2.1/LaddMeter.exe) | Counts movement reports for four seconds. |
+| [Ladd.exe](https://github.com/glemdal/Ladd/releases/download/v1.3.0/Ladd.exe) | Shows battery percentage in the tray. |
+| [LaddSettings.exe](https://github.com/glemdal/Ladd/releases/download/v1.3.0/LaddSettings.exe) | Reads Superlight settings. Experimental editing on Superlight 2. |
+| [LaddMeter.exe](https://github.com/glemdal/Ladd/releases/download/v1.3.0/LaddMeter.exe) | Counts movement reports for four seconds. |
 
 Extract the ZIP before running. Keep Settings and Meter together for **Test polling rate**. Only the tray app has an optional startup setting. All three builds are portable and unsigned.
 
@@ -40,7 +40,7 @@ Startup is off by default. If you turn it on, turn it off again before moving or
 
 ## Check for updates
 
-**Coming from 1.1.1 or earlier?** One last manual swap :) Exit Ladd, close Settings and Meter, then replace the EXEs you use with the 1.2.1 downloads above. Keep your `backups` folder and start `Ladd.exe` again.
+**Coming from 1.1.1 or earlier?** One last manual swap :) Exit Ladd, close Settings and Meter, then replace the EXEs you use with the 1.3.0 downloads above. Keep your `backups` folder and start `Ladd.exe` again.
 
 1. Right-click the battery number and choose **About Ladd → Check for updates**.
 2. Ladd checks the latest stable release on GitHub. If you're up to date, you're done.
@@ -60,6 +60,8 @@ Seeing a **?** instead? Give the mouse a wiggle and click the icon. Ladd also ch
 
 ![Ladd Settings showing the DPI, wireless and USB rates, lift-off distance and Test polling rate button](docs/images/settings.png)
 
+Settings adds read-only DPI and report rate queries for the original PRO X SUPERLIGHT and compatible HID++ devices on slot 1. Click Reload to refresh. Values depend on firmware and still need hardware verification. Profile editing stays limited to the supported Superlight 2 configuration.
+
 Open `LaddSettings.exe` to edit the default DPI step on a Superlight 2 in onboard mode. The top line shows what the mouse reports over HID++. That Hz value can be misleading. The fields below are saved profile values, so they can differ if you switched steps.
 
 - Set both axes together (100 to 32000 DPI, steps of 50), lift-off distance, wireless rate (up to 8000 Hz) and USB rate (up to 1000 Hz).
@@ -78,7 +80,7 @@ The mouse kept saying 1000 Hz. So I counted. (???)
 
 *Example result rendered with the total from the 2000 Hz test below.*
 
-Click **Test polling rate** in Settings or open `LaddMeter.exe` directly. Keep both files in the same folder and the meter window in front. Unsaved edits stay in Settings. The meter checks what your mouse is doing right now. Draw quick circles on your mouse pad until the bar fills. No clicks needed. If you slow down, the four-second streak starts over. Press Esc to close.
+Click **Test polling rate** in Settings or open `LaddMeter.exe` directly. Keep the meter window in front. The standalone meter needs no other files. Unsaved edits stay in Settings. The meter checks what your mouse is doing right now. Draw quick circles on your mouse pad until the bar fills. No clicks needed. If you slow down, the four-second streak starts over. Press Esc to close.
 
 | Wireless profile | HID++ reading | Motion reports in 4 s | Average |
 | --- | --- | --- | --- |
@@ -87,7 +89,7 @@ Click **Test polling rate** in Settings or open `LaddMeter.exe` directly. Keep b
 
 One run per setting on a Superlight 2 at 1000 DPI. Even the slowest quarter second in the second run came in at 1784 Hz. The mouse got past 1000 Hz even though the readout never budged.
 
-Meter counts nonzero movement reports delivered by Windows Raw Input. Speed, motion and scheduling affect the result. It can't see every USB poll. Connect just one supported mouse or receiver. Meter doesn't change settings or save your movements.
+Meter counts nonzero movement reports delivered by Windows Raw Input. Speed, motion and scheduling affect the result. It can't see every USB poll. Meter locks onto the first mouse that sends relative movement through Windows Raw Input. Keep other mice still and move in quick circles for four seconds. Restart Meter to switch mice. Meter doesn't change settings or save your movements.
 
 ## Tested on my desk
 

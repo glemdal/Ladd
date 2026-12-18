@@ -1,5 +1,11 @@
 # Release notes
 
+## [1.3.0](https://github.com/glemdal/Ladd/releases/tag/v1.3.0) / Meter for more mice
+
+Meter locks onto the first mouse that sends relative movement through Windows Raw Input. Keep other mice still and move in quick circles for four seconds. Restart Meter to switch mice.
+
+Settings adds read-only DPI and report rate queries for the original PRO X SUPERLIGHT and compatible HID++ devices on slot 1. Click Reload to refresh. Values depend on firmware and still need hardware verification. Profile editing stays limited to the supported Superlight 2 configuration.
+
 ## [1.2.1](https://github.com/glemdal/Ladd/releases/tag/v1.2.1) / One row for Superlight
 
 Ladd now checks one slot on the original wired PRO X SUPERLIGHT (046D:C094) to prevent six identical charging entries. The tray displays “PRO X Wireless” as “Superlight”. Receivers still support multiple devices. Settings and Meter functionality is unchanged.
