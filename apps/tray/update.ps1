@@ -1,6 +1,8 @@
 # Embedded in Ladd.exe. The launcher supplies the tray PID, never a download URL.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+# Use Windows PowerShell's own modules even when launched from PowerShell 7.
+$env:PSModulePath = $PSHOME + '\Modules'
 
 function Get-LaddPlan($release, [version]$current, $root) {
     $tag = $release.tag_name
