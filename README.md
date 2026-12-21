@@ -25,11 +25,9 @@ Run `Ladd.exe` from a folder you'll keep. If you grabbed the ZIP, extract it fir
 | Logitech model | Battery in the tray | Settings |
 | --- | --- | --- |
 | PRO X SUPERLIGHT 2 | Confirmed over LIGHTSPEED and USB, including charging | Onboard editing tested over wireless and USB |
-| PRO X SUPERLIGHT (original) | Wireless battery and charging confirmed | Read-only, DPI and Hz still need a hardware check |
+| PRO X SUPERLIGHT (original) | Wireless battery and charging confirmed. Shows up once over USB. | Read-only, DPI and Hz still need a hardware check |
 
 Ladd looks for compatible Logitech HID++ devices automatically. The tray can show up to 12 rows. A mouse and keyboard together still need a real-world test.
-
-The original SUPERLIGHT still needs a USB retest to confirm it shows up just once.
 
 Tried another mouse or keyboard? [Tell me what worked](https://github.com/glemdal/Ladd/issues/1). Model, connection type and Ladd version are plenty. Please leave out serial numbers and backup files.
 
